@@ -232,6 +232,32 @@ describe('upgrade from version 6', () => {
   });
 });
 
+describe('upgrade from version 7', () => {
+  it('adds the kettlebell exercises but not a built-in deleted earlier', async () => {
+    const name = `test-upgrade7-${n++}`;
+    const old = await makeOld(name, 7, {
+      exercises_u: 'id, name, dirty',
+      workouts_u: 'id, date, dirty',
+      entries_u: 'id, exerciseId, date, workoutId, [exerciseId+timestamp], dirty',
+      pendingDeletes: 'key',
+      meta: 'key',
+    });
+    const v7 = DEFAULT_EXERCISES.filter((x) => !x.startsWith('Kettlebell') && x !== 'Turkish Get-Up' && x !== 'Hack Squat');
+    await old.table('exercises_u').bulkAdd(v7.map((x) => ({ id: defaultExerciseId(x)!, name: x, updatedAt: 0, dirty: 0 })));
+    await old.table('exercises_u').add({ id: 'mine-kb', name: 'kettlebell swing', updatedAt: 5, dirty: 0 });
+    old.close();
+
+    const up = new WorkoutDB(name);
+    await up.open();
+    const ex = await listExercises(up);
+    expect(ex).toHaveLength(DEFAULT_EXERCISES.length - 1);
+    expect(ex.find((e) => e.name === 'Hack Squat')).toBeUndefined();
+    expect(ex.filter((e) => e.name.toLowerCase() === 'kettlebell swing').map((e) => e.id)).toEqual(['mine-kb']);
+    expect(ex.find((e) => e.name === 'Turkish Get-Up')).toMatchObject({ id: 'default:turkish-get-up', dirty: 0 });
+    await up.delete();
+  });
+});
+
 describe('change tracking', () => {
   it('seeds built-in exercises with fixed ids and no pending changes', async () => {
     const ex = await listExercises(db);
