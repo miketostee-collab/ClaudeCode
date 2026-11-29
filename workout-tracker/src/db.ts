@@ -50,6 +50,16 @@ export interface Workout extends Tracked {
   createdAt: number;
   /** The workout this one was repeated from; its sets are the starting point for each exercise. */
   copiedFrom?: string;
+  /**
+   * Listed under Saved workouts, to repeat later. Chosen when building a workout; repeats
+   * start unsaved. Missing (rows from before v9, or from an older app) counts as saved.
+   */
+  saved?: boolean;
+}
+
+/** Whether a workout is listed under Saved workouts (missing counts as saved). */
+export function isSaved(w: Pick<Workout, 'saved'>): boolean {
+  return w.saved !== false;
 }
 
 export type SyncedTable = 'exercises' | 'workouts' | 'entries';
@@ -336,6 +346,16 @@ export class WorkoutDB extends Dexie {
       .upgrade((tx) => addMissingDefaults(tx, DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n))));
     // v8: kettlebell exercises, added the same way (only these, so a built-in deleted since v7 stays deleted).
     this.version(8).stores({}).upgrade((tx) => addMissingDefaults(tx, KETTLEBELL_EXERCISES));
+    // v9: workouts can be saved to repeat later. Every existing workout counts as saved.
+    this.version(9)
+      .stores({})
+      .upgrade(async (tx) => {
+        untracked(tx);
+        await tx
+          .table('workouts_u')
+          .filter((w: Workout) => w.saved === undefined)
+          .modify({ saved: true });
+      });
 
     // The app uses the new tables under their usual names.
     this.exercises = this.table('exercises_u');
@@ -540,6 +560,11 @@ export function listWorkouts(database: WorkoutDB = db) {
   return database.workouts.orderBy('date').reverse().toArray();
 }
 
+/** Saved workouts, newest first. */
+export async function listSavedWorkouts(database: WorkoutDB = db) {
+  return (await listWorkouts(database)).filter(isSaved);
+}
+
 export function listWorkoutEntries(workoutId: string, database: WorkoutDB = db) {
   return database.entries.where('workoutId').equals(workoutId).toArray();
 }
@@ -550,7 +575,7 @@ function cleanIds(ids: string[]) {
 
 /** Starts the workout for a day (today by default). Only one workout per day. */
 export async function createWorkout(
-  input: { exerciseIds: string[]; name?: string; date?: string; copiedFrom?: string },
+  input: { exerciseIds: string[]; name?: string; date?: string; copiedFrom?: string; saved?: boolean },
   database: WorkoutDB = db,
 ): Promise<string> {
   const date = input.date ?? localDate();
@@ -564,6 +589,7 @@ export async function createWorkout(
     date,
     exerciseIds,
     createdAt: Date.now(),
+    saved: input.saved ?? true,
     ...(name ? { name } : {}),
     ...(input.copiedFrom != null ? { copiedFrom: input.copiedFrom } : {}),
   });
@@ -591,7 +617,14 @@ export async function repeatWorkout(
     }
     const existing = new Set((await database.exercises.toArray()).map((e) => e.id));
     return createWorkout(
-      { exerciseIds: source.exerciseIds.filter((id) => existing.has(id)), name: source.name, date: day, copiedFrom: sourceId },
+      {
+        exerciseIds: source.exerciseIds.filter((id) => existing.has(id)),
+        name: source.name,
+        date: day,
+        copiedFrom: sourceId,
+        // The source is already the saved one, so a repeat doesn't add another copy to the list.
+        saved: false,
+      },
       database,
     );
   });
@@ -619,7 +652,7 @@ export async function getStartingEntry(workout: Workout, exerciseId: string, dat
  */
 export async function updateWorkout(
   id: string,
-  changes: { exerciseIds?: string[]; name?: string; date?: string },
+  changes: { exerciseIds?: string[]; name?: string; date?: string; saved?: boolean },
   database: WorkoutDB = db,
 ) {
   await database.transaction('rw', database.all, async () => {
@@ -627,6 +660,7 @@ export async function updateWorkout(
     if (!w) throw new Error('Workout not found.');
     const patch: Partial<Workout> = {};
     if (changes.name !== undefined) patch.name = changes.name.trim() || undefined;
+    if (changes.saved !== undefined) patch.saved = changes.saved;
     if (changes.exerciseIds) {
       const ids = cleanIds(changes.exerciseIds);
       if (ids.length === 0) throw new Error('A workout needs at least one exercise.');

@@ -20,6 +20,8 @@ import {
   exportData,
   getLastEntry,
   importData,
+  isSaved,
+  listSavedWorkouts,
   listEntries,
   listExercises,
   localDate,
@@ -258,6 +260,36 @@ describe('upgrade from version 7', () => {
   });
 });
 
+describe('upgrade from version 8', () => {
+  it('marks every existing workout as saved, without flagging it for upload', async () => {
+    const name = `test-upgrade8-${n++}`;
+    const old = await makeOld(name, 8, {
+      exercises_u: 'id, name, dirty',
+      workouts_u: 'id, date, dirty',
+      entries_u: 'id, exerciseId, date, workoutId, [exerciseId+timestamp], dirty',
+      pendingDeletes: 'key',
+      meta: 'key',
+    });
+    const bench = defaultExerciseId('Bench Press')!;
+    await old.table('exercises_u').add({ id: bench, name: 'Bench Press', updatedAt: 0, dirty: 0 });
+    await old.table('workouts_u').bulkAdd([
+      { id: 'w1', date: '2026-11-20', exerciseIds: [bench], createdAt: 1, updatedAt: 1, dirty: 0 },
+      { id: 'w2', date: '2026-11-21', exerciseIds: [bench], createdAt: 2, copiedFrom: 'w1', updatedAt: 2, dirty: 0 },
+    ]);
+    old.close();
+
+    const up = new WorkoutDB(name);
+    await up.open();
+    const ws = await up.workouts.toArray();
+    expect(ws.map((w) => [w.id, w.saved, w.dirty])).toEqual([
+      ['w1', true, 0],
+      ['w2', true, 0],
+    ]);
+    expect((await listSavedWorkouts(up)).map((w) => w.id)).toEqual(['w2', 'w1']);
+    await up.delete();
+  });
+});
+
 describe('change tracking', () => {
   it('seeds built-in exercises with fixed ids and no pending changes', async () => {
     const ex = await listExercises(db);
@@ -408,6 +440,29 @@ describe('workouts', () => {
     expect(await importData(backup, other)).toMatchObject({ workouts: 1, entries: 1 });
     expect((await listWorkoutEntries(w, other))[0].workoutId).toBe(w);
     await other.delete();
+  });
+});
+
+describe('saved workouts', () => {
+  it('saves new workouts unless told not to, and repeats start unsaved', async () => {
+    const bench = await benchId();
+    const a = await createWorkout({ exerciseIds: [bench], date: '2026-11-01' }, db);
+    const b = await createWorkout({ exerciseIds: [bench], date: '2026-11-02', saved: false }, db);
+    const c = await repeatWorkout(a, '2026-11-03', db);
+    expect((await db.workouts.get(a))!.saved).toBe(true);
+    expect((await db.workouts.get(b))!.saved).toBe(false);
+    expect((await db.workouts.get(c))!.saved).toBe(false);
+    expect((await listSavedWorkouts(db)).map((w) => w.id)).toEqual([a]);
+
+    await updateWorkout(b, { saved: true }, db);
+    await updateWorkout(a, { saved: false }, db);
+    expect((await listSavedWorkouts(db)).map((w) => w.id)).toEqual([b]);
+  });
+
+  it('counts a workout without the flag as saved', () => {
+    expect(isSaved({})).toBe(true);
+    expect(isSaved({ saved: true })).toBe(true);
+    expect(isSaved({ saved: false })).toBe(false);
   });
 });
 

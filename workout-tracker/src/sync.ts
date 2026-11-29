@@ -5,6 +5,7 @@ import {
   type SyncedTable,
   type Workout,
   type WorkoutDB,
+  isSaved,
   untracked,
 } from './db';
 
@@ -82,6 +83,7 @@ function toRemote(table: SyncedTable, row: LocalRow): RemoteRow {
         exercise_ids: w.exerciseIds,
         created_at: w.createdAt,
         copied_from: w.copiedFrom ?? null,
+        saved: isSaved(w),
       };
     }
     case 'entries': {
@@ -116,6 +118,8 @@ function fromRemote(table: SyncedTable, r: RemoteRow): LocalRow | null {
         createdAt: Number(r.created_at ?? 0),
         ...opt('name', r.name),
         ...opt('copiedFrom', r.copied_from),
+        // Null for rows from before the column existed: those count as saved.
+        saved: r.saved !== false,
         ...tracked,
       };
     case 'entries': {

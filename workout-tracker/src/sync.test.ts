@@ -17,6 +17,7 @@ import {
   renameExercise,
   saveWorkoutEntry,
   updateEntry,
+  updateWorkout,
 } from './db';
 import type { SyncedTable } from './db';
 import { type Remote, type RemoteRow, sync } from './sync';
@@ -108,6 +109,21 @@ describe('sync between two devices', () => {
     // Built-in exercises are the same rows everywhere, so nothing is duplicated.
     expect(await laptop.exercises.count()).toBe(await phone.exercises.count());
     expect(await phone.exercises.where('dirty').equals(1).count()).toBe(0);
+  });
+
+  it('syncs whether a workout is saved, and treats rows without the flag as saved', async () => {
+    const kept = await createWorkout({ exerciseIds: [BENCH], date: '2026-11-01' }, phone);
+    const notKept = await createWorkout({ exerciseIds: [BENCH], date: '2026-11-02', saved: false }, phone);
+    // A workout uploaded by an older version of the app, before the saved column.
+    await server.remote().upsert('workouts', [{ id: 'w-older', client_updated_at: 1, deleted_at: null, date: '2026-10-01', exercise_ids: [BENCH] }]);
+    await syncBoth();
+    expect((await laptop.workouts.get(kept))!.saved).toBe(true);
+    expect((await laptop.workouts.get(notKept))!.saved).toBe(false);
+    expect((await laptop.workouts.get('w-older'))!.saved).toBe(true);
+
+    await updateWorkout(kept, { saved: false }, laptop);
+    await syncBoth();
+    expect((await phone.workouts.get(kept))!.saved).toBe(false);
   });
 
   it('copies edits and deletes, and the newer change wins', async () => {

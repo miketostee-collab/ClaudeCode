@@ -44,4 +44,5 @@ On your phone open the app, go to **Settings**, and tap **Sign in with Google**.
 
 - Every row has a string id made on the device (UUID, or `default:<name>` for built-in exercises), plus `updatedAt` and `dirty`. Change-tracking hooks in `src/db.ts` set those; deletes go to `pendingDeletes`.
 - `src/sync.ts` downloads rows changed since the last sync, applies them (newer change wins; deletes are tombstones), merges duplicates, then uploads deletes and changed rows. `src/remote.ts` talks to Supabase; `src/account.ts` handles sign-in and when to sync.
-- Server tables are in `supabase/schema.sql`. Changing a field means: Dexie version bump with an upgrade, the column in the schema, and the mapping in `sync.ts`.
+- Server tables are in `supabase/schema.sql`. Changing a field means: Dexie version bump with an upgrade, the column in the schema, and the mapping in `sync.ts`. `schema.sql` is safe to run again, and new columns are added with `alter table ... add column if not exists`, so after a change like that, paste and run the whole file again in the SQL Editor.
+- Schema updates so far: **saved workouts** (`workouts.saved`, Nov 2026). Until `schema.sql` is re-run, sync keeps working but a workout's saved/unsaved choice stays on the phone it was made on (`remote.ts` retries the upload without the column).
