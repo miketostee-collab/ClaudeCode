@@ -11,11 +11,15 @@ create table if not exists public.exercises (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   id text not null,
   name text,
+  video_url text,
   client_updated_at bigint not null default 0,
   updated_at timestamptz not null default clock_timestamp(),
   deleted_at timestamptz,
   primary key (user_id, id)
 );
+
+-- Added later (an exercise's own how-to video link). Safe on databases made before it.
+alter table public.exercises add column if not exists video_url text;
 
 create table if not exists public.workouts (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
