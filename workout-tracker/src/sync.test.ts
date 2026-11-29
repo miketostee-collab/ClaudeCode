@@ -15,6 +15,7 @@ import {
   listWorkouts,
   localDate,
   renameExercise,
+  setExerciseVideo,
   saveWorkoutEntry,
   updateEntry,
   updateWorkout,
@@ -157,6 +158,15 @@ describe('sync between two devices', () => {
     // laptop is a brand new install whose seeded "Bench Press" is older than any edit.
     await sync(laptop, server.remote());
     expect((await laptop.exercises.get(BENCH))!.name).toBe('Flat Bench');
+  });
+
+  it('copies an exercise\'s own video link, and removing it', async () => {
+    await setExerciseVideo(SQUAT, 'https://youtu.be/abc', phone);
+    await syncBoth();
+    expect((await laptop.exercises.get(SQUAT))!.videoUrl).toBe('https://youtu.be/abc');
+    await setExerciseVideo(SQUAT, '', laptop);
+    await syncBoth();
+    expect((await phone.exercises.get(SQUAT))!.videoUrl).toBeUndefined();
   });
 
   it('merges exercises with the same name created on both devices', async () => {

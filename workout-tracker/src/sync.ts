@@ -72,7 +72,7 @@ function toRemote(table: SyncedTable, row: LocalRow): RemoteRow {
   switch (table) {
     case 'exercises': {
       const e = row as Exercise;
-      return { ...base, name: e.name };
+      return { ...base, name: e.name, video_url: e.videoUrl ?? null };
     }
     case 'workouts': {
       const w = row as Workout;
@@ -109,7 +109,7 @@ function fromRemote(table: SyncedTable, r: RemoteRow): LocalRow | null {
   const opt = <K extends string>(key: K, v: unknown) => (v == null ? {} : ({ [key]: v } as Record<K, string>));
   switch (table) {
     case 'exercises':
-      return { id: r.id, name: String(r.name ?? ''), ...tracked };
+      return { id: r.id, name: String(r.name ?? ''), ...opt('videoUrl', r.video_url), ...tracked };
     case 'workouts':
       return {
         id: r.id,

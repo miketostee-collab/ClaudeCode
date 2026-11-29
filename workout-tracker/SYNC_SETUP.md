@@ -36,6 +36,7 @@ two devices keeps their workouts in step. Takes about 15 minutes. Everything her
 
 On your phone open the app, go to **Settings**, and tap **Sign in with Google**. Whatever is already on the phone is uploaded. Then sign in on your other device; its data is merged in (same exercises are matched by name, and two workouts on the same day become one).
 
+- **Updating the server tables:** when a new version of the app adds a column, paste and run `supabase/schema.sql` again (it's safe to re-run). The exercise `video_url` column (your own how-to video links) and the workout `saved` column (saved workouts) were added this way; until it's run, everything else still syncs but those links and saved/unsaved choices stay on the device they were made on.
 - **Sign out** keeps the data on that device; it just stops syncing.
 - Sync runs when the app opens or comes to the front, a few seconds after each change, when you come back online, and from **Sync now**.
 - **iPhone, installed app:** if Google sign-in opens and then doesn't return to the installed app signed in, sign in once from Safari instead, or remove and re-add the home-screen app after signing in. This is an iOS limitation with home-screen apps.
@@ -44,5 +45,4 @@ On your phone open the app, go to **Settings**, and tap **Sign in with Google**.
 
 - Every row has a string id made on the device (UUID, or `default:<name>` for built-in exercises), plus `updatedAt` and `dirty`. Change-tracking hooks in `src/db.ts` set those; deletes go to `pendingDeletes`.
 - `src/sync.ts` downloads rows changed since the last sync, applies them (newer change wins; deletes are tombstones), merges duplicates, then uploads deletes and changed rows. `src/remote.ts` talks to Supabase; `src/account.ts` handles sign-in and when to sync.
-- Server tables are in `supabase/schema.sql`. Changing a field means: Dexie version bump with an upgrade, the column in the schema, and the mapping in `sync.ts`. `schema.sql` is safe to run again, and new columns are added with `alter table ... add column if not exists`, so after a change like that, paste and run the whole file again in the SQL Editor.
-- Schema updates so far: **saved workouts** (`workouts.saved`, Nov 2026). Until `schema.sql` is re-run, sync keeps working but a workout's saved/unsaved choice stays on the phone it was made on (`remote.ts` retries the upload without the column).
+- Server tables are in `supabase/schema.sql`. Changing a field means: Dexie version bump with an upgrade (not needed for a new optional field), the column in the schema (as `alter table ... add column if not exists` so existing databases pick it up), and the mapping in `sync.ts`. List a newly added column in `LATER_COLUMNS` in `remote.ts` so uploads skip it on databases that haven't been updated yet.

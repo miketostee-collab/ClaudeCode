@@ -16,6 +16,8 @@ export interface Tracked {
 export interface Exercise extends Tracked {
   id: string;
   name: string;
+  /** A how-to video link the person pasted in (overrides the built-in one). Synced. */
+  videoUrl?: string;
 }
 
 /** Shape of one set in older versions (entries held a list of them). */
@@ -453,6 +455,30 @@ export async function renameExercise(id: string, name: string, database: Workout
   await database.exercises.update(id, { name: clean });
 }
 
+/**
+ * Sets (or with an empty string clears) an exercise's own how-to video link. Only http(s) links
+ * are accepted; a bare "youtube.com/..." gets https:// added.
+ */
+export async function setExerciseVideo(id: string, url: string, database: WorkoutDB = db) {
+  const clean = cleanVideoUrl(url);
+  await database.exercises.update(id, { videoUrl: clean });
+}
+
+/** The link to store for what was typed: undefined for blank, throws for something that isn't a web link. */
+export function cleanVideoUrl(url: string): string | undefined {
+  const raw = url.trim();
+  if (!raw) return undefined;
+  let parsed: URL;
+  try {
+    parsed = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    throw new Error("That doesn't look like a link.");
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new Error('Paste a web link (https://…).');
+  if (!parsed.hostname.includes('.')) throw new Error("That doesn't look like a link.");
+  return parsed.href;
+}
+
 /** Deletes an exercise, all of its entries, and removes it from any workouts. */
 export function deleteExercise(id: string, database: WorkoutDB = db) {
   return database.transaction('rw', database.all, async () => {
@@ -789,7 +815,11 @@ export async function importData(data: unknown, database: WorkoutDB = db) {
   if (b.version !== 5) {
     throw new Error('This backup is from the older multi-set version of the app and can no longer be restored.');
   }
-  const exercises = b.exercises.map((e) => ({ id: String(e.id), name: String(e.name) }));
+  const exercises: Exercise[] = b.exercises.map((e) => ({
+    id: String(e.id),
+    name: String(e.name),
+    ...(typeof e.videoUrl === 'string' && e.videoUrl ? { videoUrl: e.videoUrl } : {}),
+  }));
   const workouts = (Array.isArray(b.workouts) ? b.workouts : []).map(strip);
   const entries = b.entries.map(strip);
   const exIds = new Set(exercises.map((e) => e.id));
