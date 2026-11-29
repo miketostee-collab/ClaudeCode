@@ -19,6 +19,7 @@ import {
   type Workout,
 } from '../db';
 import { formatDate, formatMaxSet, relativeDay } from '../prefs';
+import { FOCUS_AREAS, shortlist, type FocusArea } from '../focusArea';
 import ExerciseChecklist from './ExerciseChecklist';
 import HistoryChart from './HistoryChart';
 import MaxSetEditor, { maxSetComplete, maxSetFrom, toMaxSet, type MaxSetInput } from './MaxSetEditor';
@@ -128,6 +129,16 @@ function DayWorkout({ day, exercises, unit, onMoved }: Props & { day: string; on
 function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState('');
+  const [focus, setFocus] = useState<FocusArea | null>(null);
+  const [showOthers, setShowOthers] = useState(false);
+  const { matches, others } = focus ? shortlist(exercises, focus) : { matches: [], others: exercises };
+  const otherPicked = others.filter((e) => selected.includes(e.id)).length;
+
+  function pickFocus(f: FocusArea) {
+    // Name the workout after its focus unless you've typed your own name.
+    if (!name.trim() || name === focus) setName(f);
+    setFocus(f);
+  }
   const [error, setError] = useState<string | null>(null);
   const recent = useLiveQuery(async () => {
     const ws = (await listWorkouts()).filter((w) => w.date !== day).slice(0, 5);
@@ -168,12 +179,46 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
               ? `Start today's workout · ${formatDate(day)}`
               : `Add a workout for ${formatDate(day)}`}
         </div>
+        <span className="label" id="focus-label">Focus area</span>
+        <div className="focus-grid" role="radiogroup" aria-labelledby="focus-label">
+          {FOCUS_AREAS.map((f) => (
+            <button
+              key={f}
+              role="radio"
+              aria-checked={focus === f}
+              className={focus === f ? 'focus-option on' : 'focus-option'}
+              onClick={() => pickFocus(f)}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
         <label className="field">
           <span className="label">Name (optional)</span>
           <input className="text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Push day" />
         </label>
-        <span className="label">{isToday ? "Pick today's exercises" : 'Pick the exercises you did'}</span>
-        <ExerciseChecklist exercises={exercises} selected={selected} onChange={setSelected} />
+        {focus ? (
+          <>
+            <span className="label">
+              {focus} exercises · {isToday ? "pick today's" : 'pick the ones you did'}
+            </span>
+            <ExerciseChecklist
+              exercises={matches}
+              selected={selected}
+              onChange={setSelected}
+              search={false}
+              label={`${focus} exercises`}
+              empty={`No ${focus.toLowerCase()} exercises yet. Add one on the Exercises tab, or pick from other muscle groups below.`}
+            />
+          </>
+        ) : (
+          <p className="muted small">Pick a focus area to see a shortlist of exercises for it.</p>
+        )}
+        <button className="link repeat-toggle" onClick={() => setShowOthers(!showOthers)} aria-expanded={showOthers}>
+          {focus ? '+ Add exercises from other muscle groups' : 'Or pick from all exercises'}
+          {otherPicked > 0 ? ` (${otherPicked} picked)` : ''} {showOthers ? '▴' : '▾'}
+        </button>
+        {showOthers && <ExerciseChecklist exercises={others} selected={selected} onChange={setSelected} label={focus ? 'Other exercises' : 'Exercises'} />}
         {error && <div className="error" role="alert">{error}</div>}
         {/* Only float the button once something is picked, so it doesn't cover the Repeat options. */}
         <div className={selected.length > 0 ? 'sticky-action' : undefined}>
