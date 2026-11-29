@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { addExercise, countEntries, deleteExercise, listEntries, localDate, renameExercise, type Exercise } from '../db';
+import {
+  addExercise,
+  countEntries,
+  deleteExercise,
+  listEntries,
+  localDate,
+  renameExercise,
+  setExerciseVideo,
+  type Exercise,
+} from '../db';
 import { guideFor, photosFor } from '../exerciseGuide';
+import { formatLength, videoFor } from '../exerciseVideos';
 import { MuscleDiagram } from './MuscleDiagram';
 import { formatMaxSet, relativeDay } from '../prefs';
 
@@ -148,6 +158,7 @@ export function ExerciseDetail({
             <figcaption className="muted small">Start and finish. Photos: Free Exercise DB (public domain).</figcaption>
           </figure>
         )}
+        <VideoButton exercise={exercise} editable={!browseOnly} />
         {guide ? (
           <>
             <p>{guide.summary}</p>
@@ -231,6 +242,89 @@ export function ExerciseDetail({
       </div>
       )}
     </div>
+  );
+}
+
+/**
+ * "Watch how to do it": opens the exercise's how-to video on YouTube (the app on a phone). Uses the
+ * person's own link if they set one, else the built-in video, else a YouTube search. `editable`
+ * adds the option to paste or remove your own link.
+ */
+function VideoButton({ exercise, editable }: { exercise: Exercise; editable: boolean }) {
+  const link = videoFor(exercise);
+  const [editing, setEditing] = useState(false);
+  const note =
+    link.kind === 'built-in'
+      ? `${formatLength(link.video.seconds)} · ${link.video.channel} on YouTube`
+      : link.kind === 'own'
+        ? 'Your video link'
+        : 'Searches YouTube';
+
+  return (
+    <div className="video-box">
+      <a className="primary full video-button" href={link.url} target="_blank" rel="noopener noreferrer">
+        <span aria-hidden>▶</span> {link.kind === 'search' ? 'Find a how-to video' : 'Watch how to do it'}
+      </a>
+      <div className="video-meta muted small">
+        <span>{note}</span>
+        {editable && !editing && (
+          <button className="link small" onClick={() => setEditing(true)}>
+            {link.kind === 'own' ? 'Change link' : 'Use my own video'}
+          </button>
+        )}
+      </div>
+      {editing && <VideoLinkForm exercise={exercise} onDone={() => setEditing(false)} />}
+    </div>
+  );
+}
+
+function VideoLinkForm({ exercise, onDone }: { exercise: Exercise; onDone: () => void }) {
+  const [url, setUrl] = useState(exercise.videoUrl ?? '');
+  const [error, setError] = useState<string | null>(null);
+
+  async function save(value: string) {
+    try {
+      await setExerciseVideo(exercise.id, value);
+      onDone();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  return (
+    <form
+      className="stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save(url);
+      }}
+    >
+      <label className="field">
+        <span className="label">Video link</span>
+        <input
+          className="text-input"
+          type="text"
+          inputMode="url"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          placeholder="Paste a YouTube link"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          autoFocus
+        />
+      </label>
+      <div className="row">
+        <button className="secondary" type="button" onClick={onDone}>Cancel</button>
+        <button className="primary" type="submit" disabled={!url.trim()}>Save</button>
+      </div>
+      {exercise.videoUrl && (
+        <button className="link small" type="button" onClick={() => void save('')}>
+          Remove my link{guideFor(exercise) ? ' and use the built-in video' : ''}
+        </button>
+      )}
+      {error && <div className="error" role="alert">{error}</div>}
+    </form>
   );
 }
 

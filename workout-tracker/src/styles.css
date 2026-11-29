@@ -273,6 +273,10 @@ p { margin: 0; }
 .chip { padding: 4px 10px; border-radius: 999px; background: var(--input); border: 1px solid var(--border); font-size: 13px; }
 .primary-chip { background: var(--md-primary); color: #fff; border-color: var(--md-primary); font-weight: 600; }
 .secondary-chip { background: color-mix(in srgb, var(--md-secondary) 35%, var(--card)); border-color: var(--md-secondary); }
+.video-box { display: grid; gap: 6px; }
+.video-button { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.video-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 12px; }
+.video-meta .link { padding: 2px 0; }
 .guide-steps, .guide-tips { margin: 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.45; }
 
 /* History chart: weight (left axis) and reps (right axis) per day */

@@ -1165,7 +1165,7 @@ const DEFAULT_NAME_BY_KEY = new Map(DEFAULT_EXERCISES.map((name) => [nameKey(nam
 const EXTRA_NAME_BY_KEY = new Map(Object.keys(EXTRA_GUIDES).map((name) => [nameKey(name), name]));
 
 /** The name its guide is keyed by in GUIDES or EXTRA_GUIDES, if the exercise has one. */
-function guideName(exercise: Pick<Exercise, 'id' | 'name'>): string | undefined {
+export function guideName(exercise: Pick<Exercise, 'id' | 'name'>): string | undefined {
   const byId = DEFAULT_EXERCISES.find((n) => defaultExerciseId(n) === exercise.id);
   if (byId) return byId;
   const key = nameKey(exercise.name);

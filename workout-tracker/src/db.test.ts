@@ -24,6 +24,7 @@ import {
   listExercises,
   localDate,
   renameExercise,
+  setExerciseVideo,
   updateEntry,
   defaultExerciseId,
   untracked,
@@ -62,6 +63,19 @@ describe('exercises', () => {
     await renameExercise(id, 'Glute Bridge', db);
     expect((await db.exercises.get(id))!.name).toBe('Glute Bridge');
     await expect(renameExercise(id, 'Squat', db)).rejects.toThrow(/already exists/);
+  });
+
+  it('sets and clears an exercise\'s own video link', async () => {
+    const id = await benchId();
+    await setExerciseVideo(id, ' youtube.com/watch?v=abc ', db);
+    expect((await db.exercises.get(id))!.videoUrl).toBe('https://youtube.com/watch?v=abc');
+    await setExerciseVideo(id, 'https://youtu.be/xyz', db);
+    expect((await db.exercises.get(id))!.videoUrl).toBe('https://youtu.be/xyz');
+    await expect(setExerciseVideo(id, 'javascript:alert(1)', db)).rejects.toThrow(/web link/);
+    await expect(setExerciseVideo(id, 'not a link', db)).rejects.toThrow(/link/);
+    expect((await db.exercises.get(id))!.videoUrl).toBe('https://youtu.be/xyz');
+    await setExerciseVideo(id, '', db);
+    expect((await db.exercises.get(id))!.videoUrl).toBeUndefined();
   });
 
   it('deleting an exercise removes its entries', async () => {
