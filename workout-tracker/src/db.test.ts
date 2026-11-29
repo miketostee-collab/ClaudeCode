@@ -205,6 +205,33 @@ describe('upgrade from version 3', () => {
   });
 });
 
+describe('upgrade from version 6', () => {
+  it('adds the new built-in exercises, skipping ones already made under the same name', async () => {
+    const name = `test-upgrade6-${n++}`;
+    const old = await makeOld(name, 6, {
+      exercises_u: 'id, name, dirty',
+      workouts_u: 'id, date, dirty',
+      entries_u: 'id, exerciseId, date, workoutId, [exerciseId+timestamp], dirty',
+      pendingDeletes: 'key',
+      meta: 'key',
+    });
+    const first30 = DEFAULT_EXERCISES.slice(0, 30);
+    await old.table('exercises_u').bulkAdd(first30.map((x) => ({ id: defaultExerciseId(x)!, name: x, updatedAt: 0, dirty: 0 })));
+    await old.table('exercises_u').add({ id: 'mine-1', name: 'push up', updatedAt: 5, dirty: 0 });
+    old.close();
+
+    const up = new WorkoutDB(name);
+    await up.open();
+    const ex = await listExercises(up);
+    expect(ex).toHaveLength(DEFAULT_EXERCISES.length);
+    expect(ex.filter((e) => e.name.toLowerCase().replace(/\W/g, '') === 'pushup').map((e) => e.id)).toEqual(['mine-1']);
+    expect(ex.find((e) => e.name === 'Goblet Squat')).toMatchObject({ id: 'default:goblet-squat', updatedAt: 0, dirty: 0 });
+    expect(ex.find((e) => e.name === 'T-Bar Row')?.id).toBe('default:t-bar-row');
+    expect(await up.pendingDeletes.count()).toBe(0);
+    await up.delete();
+  });
+});
+
 describe('change tracking', () => {
   it('seeds built-in exercises with fixed ids and no pending changes', async () => {
     const ex = await listExercises(db);

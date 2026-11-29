@@ -23,6 +23,7 @@ describe('exercise guides', () => {
   it('finds a guide by fixed id even after a rename, or by name', () => {
     expect(guideFor({ id: defaultExerciseId('Squat')!, name: 'Back Squat' })).toBe(GUIDES.Squat);
     expect(guideFor({ id: 'some-uuid', name: 'bench press' })).toBe(GUIDES['Bench Press']);
+    expect(guideFor({ id: 'some-uuid', name: 'push up' })).toBe(GUIDES['Push-up']);
     expect(guideFor({ id: 'some-uuid', name: 'Cable Crunch' })).toBeUndefined();
   });
 

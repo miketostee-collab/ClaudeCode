@@ -1,4 +1,4 @@
-import { DEFAULT_EXERCISES, defaultExerciseId, type Exercise } from './db';
+import { DEFAULT_EXERCISES, defaultExerciseId, exerciseNameKey as nameKey, type Exercise } from './db';
 
 /** Reference information shown when you open an exercise on the Exercises tab. */
 export interface ExerciseGuide {
@@ -434,6 +434,364 @@ export const GUIDES: Record<string, ExerciseGuide> = {
     ],
     tips: ['Keep your elbows pointing up, not flaring out.', 'Start light. The elbows don’t like heavy, fast reps.'],
   },
+  // Added 2026-11-29: 20 more built-ins, spread across the focus areas.
+
+  // Legs
+  'Goblet Squat': {
+    summary: 'A squat holding one dumbbell or kettlebell at your chest. The front load keeps you upright, so it is a great way to learn a deep squat or add leg volume.',
+    equipment: 'One dumbbell or kettlebell',
+    primary: ['Quadriceps', 'Glutes'],
+    secondary: ['Adductors', 'Core', 'Upper back (holding the weight)'],
+    steps: [
+      'Hold the weight vertically against your chest, both hands cupping the top end, elbows pointing down.',
+      'Stand with feet a little wider than shoulder width, toes turned out slightly.',
+      'Brace your core and sit straight down between your heels, keeping your chest up.',
+      'Go as deep as you can with a flat back, letting your elbows track inside your knees.',
+      'Drive through your whole foot to stand back up.',
+    ],
+    tips: [
+      'Keep the weight touching your chest the whole time.',
+      'Push your knees out in line with your toes.',
+      "Don't let your heels lift. Slightly raised heels (a small plate) help if your ankles are stiff.",
+    ],
+  },
+  'Hack Squat': {
+    summary: 'A machine squat on an angled sled with your back supported. Lets you load the quads hard without balancing a bar.',
+    equipment: 'Hack squat machine',
+    primary: ['Quadriceps'],
+    secondary: ['Glutes', 'Adductors', 'Hamstrings'],
+    steps: [
+      'Stand on the platform with your back and shoulders flat against the pads, feet about shoulder width apart and mid-platform.',
+      'Straighten your legs and release the safety handles.',
+      'Bend your knees and lower under control until your thighs are at least parallel to the platform.',
+      'Push through your whole foot to straighten your legs, stopping just short of locking your knees.',
+      'Re-engage the safety handles after your last rep.',
+    ],
+    tips: [
+      'Feet lower on the platform work the quads more; higher brings in more glutes.',
+      "Keep your lower back on the pad. Don't let your hips roll off at the bottom.",
+      'Log the weight added to the sled.',
+    ],
+  },
+  'Step-up': {
+    summary: 'Stepping up onto a box or bench with one leg, holding dumbbells. Builds single-leg strength and balance.',
+    equipment: 'Box or flat bench, dumbbells',
+    primary: ['Quadriceps', 'Glutes'],
+    secondary: ['Hamstrings', 'Calves', 'Core (balance)'],
+    steps: [
+      'Stand facing a box or bench about knee height, holding a dumbbell in each hand at your sides.',
+      'Place one whole foot on the box.',
+      'Drive through that heel to step up until the leg is straight, bringing the other foot up beside it.',
+      'Step down with the trailing leg first, under control.',
+      'Do all reps on one leg, then switch.',
+    ],
+    tips: [
+      "Push with the top leg. Don't spring off the bottom foot.",
+      'Keep your knee in line with your toes and your chest up.',
+      'Log the weight of one dumbbell.',
+    ],
+  },
+  'Sumo Deadlift': {
+    summary: 'A deadlift with a very wide stance and hands inside the knees. A more upright back and shorter pull than a conventional deadlift, with more work for the hips and inner thighs.',
+    equipment: 'Barbell, plates',
+    primary: ['Glutes', 'Quadriceps', 'Adductors'],
+    secondary: ['Hamstrings', 'Lower back (erectors)', 'Upper back and traps', 'Forearms (grip)'],
+    steps: [
+      'Stand with feet wide (about twice shoulder width), toes turned out, shins close to the bar.',
+      'Bend down and grip the bar with straight arms between your legs, hands about shoulder width apart.',
+      'Push your knees out over your toes, drop your hips and lift your chest so your back is flat.',
+      'Brace, then push the floor apart with your feet and stand up, keeping the bar close.',
+      'Lock out your hips and knees together, then lower the bar the same way.',
+    ],
+    tips: [
+      "Keep your knees pushed out. Don't let them cave in as the bar leaves the floor.",
+      'Pull the slack out of the bar before you lift.',
+      'Find a stance width where your shins are close to vertical at the start.',
+    ],
+  },
+
+  // Chest
+  'Push-up': {
+    summary: 'The classic bodyweight press from the floor. Trains the chest, shoulders and triceps while your core holds a plank.',
+    equipment: 'Bodyweight (a weight plate on your back for extra load)',
+    primary: ['Chest (pectoralis major)', 'Triceps'],
+    secondary: ['Front shoulders (anterior deltoids)', 'Core', 'Serratus anterior'],
+    steps: [
+      'Start in a high plank with hands slightly wider than your shoulders, body straight from head to heels.',
+      'Brace your core and squeeze your glutes.',
+      'Bend your elbows to lower your chest to just above the floor, elbows about 45° from your body.',
+      'Push the floor away to straighten your arms, keeping your body in one line.',
+    ],
+    tips: [
+      "Don't let your hips sag or pike up.",
+      'Too hard? Put your hands on a bench. Too easy? Raise your feet or add a plate.',
+      'Log any added weight, or 0 for bodyweight.',
+    ],
+  },
+  'Incline Dumbbell Press': {
+    summary: 'A dumbbell press on a bench set to about 30°. Targets the upper chest, with a freer range of motion than a barbell.',
+    equipment: 'Dumbbells, adjustable bench',
+    primary: ['Upper chest (clavicular pectoralis)'],
+    secondary: ['Front shoulders (anterior deltoids)', 'Triceps'],
+    steps: [
+      'Set the bench to about 30–45°. Sit with a dumbbell on each thigh.',
+      'Lie back, kicking the dumbbells up to your shoulders, palms facing forward.',
+      'Squeeze your shoulder blades together and plant your feet.',
+      'Press the dumbbells up and slightly together until your arms are straight above your upper chest.',
+      'Lower them slowly to the sides of your upper chest and repeat.',
+    ],
+    tips: [
+      'A lower incline (around 30°) keeps it a chest exercise; steeper turns it into a shoulder press.',
+      "Don't clank the dumbbells together at the top.",
+      'Log the weight of one dumbbell.',
+    ],
+  },
+  'Cable Crossover': {
+    summary: 'Bringing two cable handles together in front of your body in a hugging arc. Keeps tension on the chest through the whole movement.',
+    equipment: 'Cable crossover station (two high pulleys)',
+    primary: ['Chest (pectoralis major)'],
+    secondary: ['Front shoulders (anterior deltoids)'],
+    steps: [
+      'Set both pulleys high and hold a handle in each hand. Step forward into a staggered stance.',
+      'Lean forward slightly with a soft bend in your elbows, arms out wide.',
+      'Bring your hands down and together in a wide arc until they meet in front of your hips or chest.',
+      'Squeeze your chest for a moment.',
+      'Let your arms open back out slowly until you feel a stretch across your chest.',
+    ],
+    tips: [
+      'Keep the same elbow bend throughout. Bending more turns it into a press.',
+      'High pulleys hit the lower chest; low pulleys pulling upwards hit the upper chest.',
+      'Log the weight on one stack.',
+    ],
+  },
+
+  // Shoulders
+  'Arnold Press': {
+    summary: 'A seated dumbbell press that starts with palms facing you and rotates to palms forward as you press. Works all three heads of the shoulder.',
+    equipment: 'Dumbbells, bench with back support',
+    primary: ['Shoulders (deltoids, mainly front)'],
+    secondary: ['Triceps', 'Upper chest', 'Upper traps'],
+    steps: [
+      'Sit upright holding dumbbells in front of your shoulders, palms facing you, elbows tucked in front.',
+      'Press the dumbbells up while rotating your palms to face forward.',
+      'Finish with arms straight overhead and palms facing forward.',
+      'Reverse the rotation as you lower back to the start.',
+    ],
+    tips: [
+      'Keep the movement smooth, rotating and pressing at the same time.',
+      "Don't arch your lower back. Keep it against the bench.",
+      'Log the weight of one dumbbell.',
+    ],
+  },
+  'Upright Row': {
+    summary: 'Pulling a barbell straight up the front of your body to chest height, elbows leading. Builds the side shoulders and upper traps.',
+    equipment: 'Barbell, EZ bar, dumbbells or cable',
+    primary: ['Side shoulders (lateral deltoids)', 'Upper traps'],
+    secondary: ['Front shoulders', 'Biceps', 'Forearms (grip)'],
+    steps: [
+      'Stand holding the bar against your thighs with an overhand grip, hands about shoulder width apart.',
+      'Lift the bar straight up close to your body, leading with your elbows.',
+      'Stop when your elbows are about level with your shoulders and the bar is at mid-chest.',
+      'Lower slowly to the start.',
+    ],
+    tips: [
+      'A grip at shoulder width or wider is kinder to the shoulders than a narrow grip.',
+      "Don't pull higher than shoulder level if it pinches your shoulders.",
+      "Keep your body still. Don't use your hips to swing the bar.",
+    ],
+  },
+  'Reverse Fly': {
+    summary: 'Bent over, raising dumbbells out to your sides. Isolates the rear shoulders and upper back, which balances all the pressing.',
+    equipment: 'Dumbbells (or a rear-delt machine or cables)',
+    primary: ['Rear shoulders (posterior deltoids)'],
+    secondary: ['Upper back (rhomboids, middle traps)', 'Rotator cuff'],
+    steps: [
+      'Hold light dumbbells and hinge forward until your chest is nearly parallel to the floor (or lie chest down on an incline bench).',
+      'Let the dumbbells hang under your shoulders, palms facing each other, elbows slightly bent.',
+      'Raise your arms out to the sides in a wide arc until they are level with your body.',
+      'Pause and squeeze, then lower slowly.',
+    ],
+    tips: [
+      'Use a light weight. Heavy weights make you swing and use your back.',
+      'Think about moving your arms out wide, not squeezing your shoulder blades.',
+      'Log the weight of one dumbbell.',
+    ],
+  },
+
+  // Biceps
+  'Preacher Curl': {
+    summary: 'A curl with your upper arms resting on an angled pad. The pad stops you swinging, so the biceps do all the work, especially at the bottom.',
+    equipment: 'Preacher bench, EZ bar or barbell (or dumbbells)',
+    primary: ['Biceps (more short head)'],
+    secondary: ['Brachialis', 'Forearms (brachioradialis)'],
+    steps: [
+      'Sit at the preacher bench with the backs of your upper arms flat on the pad, armpits snug against the top.',
+      'Hold the bar with an underhand grip, about shoulder width apart, arms nearly straight.',
+      'Curl the bar up towards your shoulders, keeping your upper arms on the pad.',
+      'Squeeze at the top, then lower slowly until your arms are almost straight.',
+    ],
+    tips: [
+      "Don't drop into the bottom. Control the last part where the stretch is biggest.",
+      "Don't lift your elbows or shoulders off the pad.",
+      'Start lighter than a standing curl.',
+    ],
+  },
+  'Concentration Curl': {
+    summary: 'A seated one-arm dumbbell curl with your elbow braced against your inner thigh. Strict isolation for the biceps peak.',
+    equipment: 'Dumbbell, bench',
+    primary: ['Biceps'],
+    secondary: ['Brachialis', 'Forearms (brachioradialis)'],
+    steps: [
+      'Sit on the end of a bench, feet wide, holding a dumbbell in one hand.',
+      'Lean forward and rest the back of that upper arm against your inner thigh, arm hanging straight.',
+      'Curl the dumbbell up towards your shoulder, turning your little finger slightly up.',
+      'Squeeze at the top, then lower slowly to a straight arm.',
+      'Do all reps on one arm, then switch.',
+    ],
+    tips: ["Keep your upper arm still against your thigh. Don't use your shoulder to lift.", 'Lower slowly, taking 2–3 seconds.'],
+  },
+  'Incline Dumbbell Curl': {
+    summary: 'Curling dumbbells while lying back on an incline bench. Your arms hang behind your body, stretching the long head of the biceps.',
+    equipment: 'Dumbbells, adjustable bench',
+    primary: ['Biceps (more long head)'],
+    secondary: ['Brachialis', 'Forearms (brachioradialis)'],
+    steps: [
+      'Set the bench to about 45–60° and lie back with a dumbbell in each hand.',
+      'Let your arms hang straight down, palms facing forward.',
+      'Curl both dumbbells up, keeping your upper arms pointing at the floor.',
+      'Squeeze at the top, then lower slowly back to a full stretch.',
+    ],
+    tips: [
+      "Keep your head and shoulders back on the bench. Don't let your elbows drift forward.",
+      'Use less weight than a standing curl.',
+      'Log the weight of one dumbbell.',
+    ],
+  },
+
+  // Triceps
+  'Close-Grip Bench Press': {
+    summary: 'A bench press with hands about shoulder width apart. Shifts more of the work onto the triceps while still letting you lift heavy.',
+    equipment: 'Barbell, flat bench, rack',
+    primary: ['Triceps', 'Chest (pectoralis major)'],
+    secondary: ['Front shoulders (anterior deltoids)'],
+    steps: [
+      'Lie on the bench with your eyes under the bar and feet flat.',
+      'Grip the bar with hands about shoulder width apart (not touching).',
+      'Unrack it and hold it over your shoulders with straight arms.',
+      'Lower it to your lower chest, keeping your elbows tucked close to your sides.',
+      'Press back up to straight arms.',
+    ],
+    tips: [
+      'Very narrow grips strain the wrists. Shoulder width is enough.',
+      'Keep your wrists straight and stacked over your elbows.',
+      'Use a spotter or safety pins when going heavy.',
+    ],
+  },
+  'Overhead Tricep Extension': {
+    summary: 'Lowering a dumbbell behind your head and straightening your arms overhead. Puts the long head of the triceps under a big stretch.',
+    equipment: 'One dumbbell (or EZ bar or cable rope)',
+    primary: ['Triceps (more long head)'],
+    secondary: ['Core'],
+    steps: [
+      'Stand or sit upright holding one dumbbell with both hands, cupping the top end.',
+      'Press it straight up overhead with your arms straight.',
+      'Keeping your upper arms still and close to your head, bend your elbows to lower the dumbbell behind your head.',
+      'Go down until you feel a stretch, then straighten your arms to lift it back up.',
+    ],
+    tips: [
+      'Keep your elbows pointing forward, not flaring out.',
+      'Brace your core so your lower back does not arch.',
+      'Start light. The stretched position is hard on the elbows.',
+    ],
+  },
+  'Tricep Kickback': {
+    summary: 'Bent over with your upper arm tucked to your side, straightening your arm backwards. A light isolation move for the triceps.',
+    equipment: 'Dumbbell, bench (or a cable)',
+    primary: ['Triceps'],
+    secondary: ['Rear shoulders'],
+    steps: [
+      'Put one knee and hand on a bench, back flat, holding a dumbbell in the other hand.',
+      'Lift that upper arm so it is parallel to the floor and tight against your side, elbow bent at 90°.',
+      'Straighten your arm backwards until it is fully extended.',
+      'Squeeze for a moment, then bend the elbow back to 90°.',
+      'Do all reps on one arm, then switch.',
+    ],
+    tips: [
+      'Only your forearm should move. Keep your upper arm still.',
+      "Use a light weight. Swinging it back means it's too heavy.",
+    ],
+  },
+
+  // Back
+  'T-Bar Row': {
+    summary: 'Rowing one end of a barbell (anchored in a corner or landmine) with a close handle. A heavy, stable row for the middle back and lats.',
+    equipment: 'Barbell in a landmine or corner, V-handle (or T-bar row machine)',
+    primary: ['Lats', 'Upper back (rhomboids, middle traps)'],
+    secondary: ['Rear shoulders', 'Biceps', 'Lower back (holding position)', 'Forearms (grip)'],
+    steps: [
+      'Stand astride the bar facing the loaded end. Hook a V-handle under the bar just behind the plates.',
+      'Hinge at the hips with a flat back until your torso is about 45° to the floor, knees slightly bent.',
+      'Pull the plates up towards your chest, driving your elbows back.',
+      'Squeeze your shoulder blades together at the top.',
+      'Lower under control to straight arms.',
+    ],
+    tips: [
+      "Keep your back flat and your chest up. Don't round to reach the handle.",
+      "Don't stand up as you pull. Keep the same torso angle.",
+      'Log the weight of the plates you added.',
+    ],
+  },
+  'Straight-Arm Pulldown': {
+    summary: 'Pushing a cable bar down to your thighs with straight arms. Isolates the lats without the biceps taking over.',
+    equipment: 'Cable machine with a straight bar or rope',
+    primary: ['Lats'],
+    secondary: ['Triceps (long head)', 'Rear shoulders', 'Core'],
+    steps: [
+      'Set the pulley high and hold the bar with an overhand grip, about shoulder width apart.',
+      'Step back and hinge slightly forward, arms straight out in front at about head height.',
+      'Keeping your arms straight, sweep the bar down in an arc to your thighs.',
+      'Squeeze your lats at the bottom, then let the bar rise slowly back up.',
+    ],
+    tips: [
+      'Keep a slight bend in the elbows, but keep it fixed.',
+      "Don't lean further forward to move more weight.",
+      'Think about pulling with your armpits, not your hands.',
+    ],
+  },
+  'Back Extension': {
+    summary: 'Hinging forward and back up on a hyperextension bench. Strengthens the lower back, glutes and hamstrings.',
+    equipment: 'Back extension (hyperextension) bench, optional plate or dumbbell',
+    primary: ['Lower back (erectors)', 'Glutes'],
+    secondary: ['Hamstrings'],
+    steps: [
+      'Set the pad just below your hip bones so you can bend freely at the hips. Hook your heels under the foot pads.',
+      'Cross your arms over your chest (or hold a plate) with your body in a straight line.',
+      'Bend at the hips to lower your upper body towards the floor, keeping your back flat.',
+      'Lift back up until your body is straight again, squeezing your glutes.',
+    ],
+    tips: [
+      "Stop at a straight line. Don't arch backwards at the top.",
+      'Move slowly. Avoid swinging up with momentum.',
+      'Log any added weight, or 0 for bodyweight.',
+    ],
+  },
+  'Inverted Row': {
+    summary: 'Hanging under a bar set at waist height and pulling your chest up to it. A bodyweight row that is easy to scale.',
+    equipment: 'Bar in a squat rack or Smith machine (or rings / TRX)',
+    primary: ['Upper back (rhomboids, middle traps)', 'Lats'],
+    secondary: ['Rear shoulders', 'Biceps', 'Core'],
+    steps: [
+      'Set a bar at about waist height. Lie under it and grip it a little wider than shoulder width.',
+      'Hang with straight arms, heels on the floor and your body in a straight line.',
+      'Pull your chest up to the bar, driving your elbows back and squeezing your shoulder blades.',
+      'Lower under control to straight arms.',
+    ],
+    tips: [
+      'Keep your hips up. Your body should move as one plank.',
+      'Bend your knees to make it easier; raise your feet to make it harder.',
+      'Log any added weight, or 0 for bodyweight.',
+    ],
+  },
 };
 
 /**
@@ -635,26 +993,21 @@ export const EXTRA_GUIDES: Record<string, ExerciseGuide> = {
   },
 };
 
-/** A name reduced to lowercase letters and digits, so "Chin up (jumping)" matches "chin-up jumping". */
-function nameKey(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, '');
-}
-
+const DEFAULT_NAME_BY_KEY = new Map(DEFAULT_EXERCISES.map((name) => [nameKey(name), name]));
 const EXTRA_NAME_BY_KEY = new Map(Object.keys(EXTRA_GUIDES).map((name) => [nameKey(name), name]));
 
 /** The name its guide is keyed by in GUIDES or EXTRA_GUIDES, if the exercise has one. */
 function guideName(exercise: Pick<Exercise, 'id' | 'name'>): string | undefined {
   const byId = DEFAULT_EXERCISES.find((n) => defaultExerciseId(n) === exercise.id);
   if (byId) return byId;
-  const byName = defaultExerciseId(exercise.name);
-  const name = DEFAULT_EXERCISES.find((n) => defaultExerciseId(n) === byName);
-  if (name) return name;
-  return EXTRA_NAME_BY_KEY.get(nameKey(exercise.name));
+  const key = nameKey(exercise.name);
+  return DEFAULT_NAME_BY_KEY.get(key) ?? EXTRA_NAME_BY_KEY.get(key);
 }
 
 /**
  * The guide for an exercise. A built-in is found by its fixed id, so a renamed built-in keeps
- * its guide; otherwise by name, against the built-ins and then `EXTRA_GUIDES`.
+ * its guide; otherwise by name (ignoring case, spaces and punctuation), against the built-ins and
+ * then `EXTRA_GUIDES`.
  */
 export function guideFor(exercise: Pick<Exercise, 'id' | 'name'>): ExerciseGuide | undefined {
   const name = guideName(exercise);
