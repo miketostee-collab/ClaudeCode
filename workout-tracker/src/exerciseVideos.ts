@@ -101,19 +101,54 @@ export const searchUrl = (name: string) =>
 /** "2:05" */
 export const formatLength = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
+/**
+ * The video id in a YouTube link (watch?v=, youtu.be/, shorts/, embed/, live/, m. and music.
+ * hosts), or undefined for anything else.
+ */
+export function youtubeId(url: string): string | undefined {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return undefined;
+  }
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  const ok = (id: string | null | undefined) => (id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : undefined);
+  if (host === 'youtu.be') return ok(u.pathname.split('/')[1]);
+  if (host !== 'youtube.com' && host !== 'youtube-nocookie.com') return undefined;
+  if (u.pathname === '/watch') return ok(u.searchParams.get('v'));
+  const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([^/]+)/);
+  return ok(m?.[2]);
+}
+
+/** YouTube's still for a video, shown until it's tapped. */
+export const thumbnailUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+/**
+ * The in-app player: YouTube's privacy-enhanced (no cookies until play) embed, playing inline
+ * on iPhone and looping so it can run while you copy the movement.
+ */
+export function embedUrl(id: string): string {
+  const q = new URLSearchParams({ autoplay: '1', playsinline: '1', loop: '1', playlist: id, rel: '0', modestbranding: '1' });
+  return `https://www.youtube-nocookie.com/embed/${id}?${q}`;
+}
+
 export type VideoLink =
-  | { kind: 'own'; url: string }
-  | { kind: 'built-in'; url: string; video: ExerciseVideo }
+  | { kind: 'own'; url: string; youtubeId?: string }
+  | { kind: 'built-in'; url: string; youtubeId: string; video: ExerciseVideo }
   | { kind: 'search'; url: string };
 
 /**
- * Where "Watch how to do it" goes: the person's own link if they pasted one, else the built-in
- * video for its guide, else a YouTube search for the exercise's name.
+ * What the exercise page shows: the person's own link if they pasted one (played in the app when
+ * it's a YouTube link), else the built-in video for its guide, else a YouTube search.
  */
 export function videoFor(exercise: Pick<Exercise, 'id' | 'name' | 'videoUrl'>): VideoLink {
-  if (exercise.videoUrl) return { kind: 'own', url: exercise.videoUrl };
+  if (exercise.videoUrl) {
+    const id = youtubeId(exercise.videoUrl);
+    return id ? { kind: 'own', url: exercise.videoUrl, youtubeId: id } : { kind: 'own', url: exercise.videoUrl };
+  }
   const name = guideName(exercise);
   const video = name ? VIDEOS[name] : undefined;
-  if (video) return { kind: 'built-in', url: watchUrl(video.id), video };
+  if (video) return { kind: 'built-in', url: watchUrl(video.id), youtubeId: video.id, video };
   return { kind: 'search', url: searchUrl(exercise.name) };
 }

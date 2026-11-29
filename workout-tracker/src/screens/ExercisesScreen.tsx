@@ -11,7 +11,7 @@ import {
   type Exercise,
 } from '../db';
 import { guideFor, photosFor } from '../exerciseGuide';
-import { formatLength, videoFor } from '../exerciseVideos';
+import { embedUrl, formatLength, thumbnailUrl, videoFor } from '../exerciseVideos';
 import { MuscleDiagram } from './MuscleDiagram';
 import { formatMaxSet, relativeDay } from '../prefs';
 
@@ -158,7 +158,7 @@ export function ExerciseDetail({
             <figcaption className="muted small">Start and finish. Photos: Free Exercise DB (public domain).</figcaption>
           </figure>
         )}
-        <VideoButton exercise={exercise} editable={!browseOnly} />
+        <VideoPlayer exercise={exercise} editable={!browseOnly} />
         {guide ? (
           <>
             <p>{guide.summary}</p>
@@ -246,27 +246,67 @@ export function ExerciseDetail({
 }
 
 /**
- * "Watch how to do it": opens the exercise's how-to video on YouTube (the app on a phone). Uses the
- * person's own link if they set one, else the built-in video, else a YouTube search. `editable`
- * adds the option to paste or remove your own link.
+ * The exercise's how-to video, played in the page: a thumbnail with a play button that swaps in
+ * YouTube's privacy-enhanced player on tap (nothing loads from YouTube's player until then). Uses
+ * the person's own link if they set one, else the built-in video; a link that isn't YouTube opens
+ * in a new tab, and an exercise with no video gets a YouTube search. "Open in YouTube" is always
+ * there for videos whose owner blocks playing them in other apps. `editable` adds the option to
+ * paste or remove your own link.
  */
-function VideoButton({ exercise, editable }: { exercise: Exercise; editable: boolean }) {
+function VideoPlayer({ exercise, editable }: { exercise: Exercise; editable: boolean }) {
   const link = videoFor(exercise);
+  const id = link.kind === 'search' ? undefined : link.youtubeId;
+  const [playing, setPlaying] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const note =
     link.kind === 'built-in'
-      ? `${formatLength(link.video.seconds)} · ${link.video.channel} on YouTube`
+      ? `${formatLength(link.video.seconds)} · ${link.video.channel}`
       : link.kind === 'own'
         ? 'Your video link'
         : 'Searches YouTube';
+  const external = (
+    <a href={link.url} target="_blank" rel="noopener noreferrer">
+      {link.kind === 'search' ? 'Search' : 'Open'} in YouTube ↗
+    </a>
+  );
 
   return (
     <div className="video-box">
-      <a className="primary full video-button" href={link.url} target="_blank" rel="noopener noreferrer">
-        <span aria-hidden>▶</span> {link.kind === 'search' ? 'Find a how-to video' : 'Watch how to do it'}
-      </a>
+      {id ? (
+        <div className="video-frame">
+          {playing === id ? (
+            <iframe
+              src={embedUrl(id)}
+              title={`${exercise.name}: how-to video`}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : (
+            <button className="video-poster" onClick={() => setPlaying(id)} aria-label={`Play how-to video for ${exercise.name}`}>
+              <img
+                src={thumbnailUrl(id)}
+                alt=""
+                loading="lazy"
+                onError={(e) => (e.currentTarget.style.visibility = 'hidden')}
+              />
+              <span className="video-play" aria-hidden>
+                <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+              </span>
+              <span className="video-label">Watch how to do it</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <a className="primary full video-button" href={link.url} target="_blank" rel="noopener noreferrer">
+          <span aria-hidden>▶</span> {link.kind === 'search' ? 'Find a how-to video' : 'Watch how to do it'}
+        </a>
+      )}
       <div className="video-meta muted small">
-        <span>{note}</span>
+        <span>
+          {note}
+          {id && <> · {external}</>}
+        </span>
         {editable && !editing && (
           <button className="link small" onClick={() => setEditing(true)}>
             {link.kind === 'own' ? 'Change link' : 'Use my own video'}
