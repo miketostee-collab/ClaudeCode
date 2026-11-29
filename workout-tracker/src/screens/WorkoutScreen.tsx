@@ -8,9 +8,11 @@ import {
   getWorkoutByDate,
   listEntries,
   listWorkoutEntries,
+  listSavedWorkouts,
   listWorkouts,
   localDate,
   repeatWorkout,
+  isSaved,
   saveWorkoutEntry,
   updateWorkout,
   type Entry,
@@ -141,22 +143,22 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
     setFocus(f);
   }
   const [error, setError] = useState<string | null>(null);
-  // Build a new workout or repeat a previous one; remembered on this phone.
-  const [mode, setMode] = usePref<'build' | 'repeat'>('startMode', 'build');
+  const [save, setSave] = useState(true);
+  // Build a new workout or repeat a saved one; remembered on this phone.
+  const [mode, setMode] = usePref<'build' | 'saved'>('startMode', 'build');
+  const showing = mode === 'build' ? 'build' : 'saved';
   // An exercise opened from the list to read its guide; your picks stay while you look.
   const [viewing, setViewing] = useState<string | null>(null);
   const scrollBack = useRef(0);
   useLayoutEffect(() => {
     window.scrollTo(0, viewing ? 0 : scrollBack.current);
   }, [viewing]);
-  const recent = useLiveQuery(async () => {
-    const ws = (await listWorkouts()).filter((w) => w.date !== day).slice(0, 10);
+  const saved = useLiveQuery(async () => {
+    const ws = (await listSavedWorkouts()).filter((w) => w.date !== day);
     const entries = await Promise.all(ws.map((w) => listWorkoutEntries(w.id)));
     return ws.map((w, i) => ({ w, entries: entries[i] }));
   }, [day]);
   const isToday = day === localDate();
-  const canRepeat = !!recent && recent.length > 0;
-  const showing = canRepeat ? mode : 'build';
 
   function openExercise(id: string) {
     scrollBack.current = window.scrollY;
@@ -176,7 +178,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
 
   async function start() {
     try {
-      await createWorkout({ exerciseIds: selected, name, date: day });
+      await createWorkout({ exerciseIds: selected, name, date: day, saved: save });
     } catch (err) {
       setError((err as Error).message);
     }
@@ -184,28 +186,32 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
 
   return (
     <>
-      {canRepeat && (
-        <div className="segmented" role="tablist" aria-label="New workout">
-          <button role="tab" aria-selected={showing === 'build'} className={showing === 'build' ? 'seg active' : 'seg'} onClick={() => setMode('build')}>
-            Build new
-          </button>
-          <button role="tab" aria-selected={showing === 'repeat'} className={showing === 'repeat' ? 'seg active' : 'seg'} onClick={() => setMode('repeat')}>
-            Repeat previous
-          </button>
-        </div>
-      )}
+      <div className="segmented" role="tablist" aria-label="New workout">
+        <button role="tab" aria-selected={showing === 'build'} className={showing === 'build' ? 'seg active' : 'seg'} onClick={() => setMode('build')}>
+          Build new
+        </button>
+        <button role="tab" aria-selected={showing === 'saved'} className={showing === 'saved' ? 'seg active' : 'seg'} onClick={() => setMode('saved')}>
+          Saved workouts
+        </button>
+      </div>
 
-      {showing === 'repeat' && recent && (
+      {showing === 'saved' && (
         <section className="card stack repeat-card">
           <div>
-            <div className="card-kicker">Repeat a previous workout</div>
+            <div className="card-kicker">Saved workouts</div>
             <p className="muted small">
-              Same exercises, pre-filled with that day's max weight and reps. Just update the numbers.
+              Tap Repeat for the same exercises, pre-filled with that day's max weight and reps. Just update the numbers.
             </p>
           </div>
-          {recent.map(({ w, entries }) => (
-            <RepeatOption key={w.id} day={day} workout={w} entries={entries} exercises={exercises} onError={setError} />
-          ))}
+          {!saved ? (
+            <p className="muted small">Loading…</p>
+          ) : saved.length === 0 ? (
+            <p className="muted small">No saved workouts yet. Tick “Save this workout” when you build one.</p>
+          ) : (
+            saved.map(({ w, entries }) => (
+              <RepeatOption key={w.id} day={day} workout={w} entries={entries} exercises={exercises} onError={setError} canUnsave />
+            ))
+          )}
           {error && <div className="error" role="alert">{error}</div>}
         </section>
       )}
@@ -256,6 +262,18 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
         {showOthers && (
           <ExerciseChecklist exercises={others} selected={selected} onChange={setSelected} label={focus ? 'Other exercises' : 'Exercises'} onInfo={openExercise} />
         )}
+        <ul className="plain-list check-list" aria-label="Save">
+          <li>
+            <label className={save ? 'check-row on' : 'check-row'}>
+              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />
+              <span className="check-badge" aria-hidden>{save ? '✓' : ''}</span>
+              <span>
+                Save this workout
+                <span className="muted small save-hint">Listed under Saved workouts to repeat later</span>
+              </span>
+            </label>
+          </li>
+        </ul>
         {error && <div className="error" role="alert">{error}</div>}
         {/* Only float the button once something is picked. */}
         <div className={selected.length > 0 ? 'sticky-action' : undefined}>
@@ -280,6 +298,7 @@ function RepeatOption({
   onError,
   onRepeated,
   replaceLogged,
+  canUnsave,
 }: {
   /** The day the repeat goes on. */
   day: string;
@@ -290,6 +309,8 @@ function RepeatOption({
   onRepeated?: () => void;
   /** If set, that day's workout already exists and will be replaced; the number of exercises logged in it. */
   replaceLogged?: number;
+  /** Offer to take it off the Saved workouts list. */
+  canUnsave?: boolean;
 }) {
   const names = nameMap(exercises);
   const logged = new Map(entries.map((e) => [e.exerciseId, e]));
@@ -323,6 +344,15 @@ function RepeatOption({
             </li>
           ))}
         </ul>
+        {canUnsave && (
+          <button
+            className="link unsave-link"
+            onClick={() => updateWorkout(workout.id, { saved: false }).catch((err) => onError((err as Error).message))}
+            aria-label={`Remove ${workout.name || formatDate(workout.date)} from saved workouts`}
+          >
+            Remove from saved
+          </button>
+        )}
       </div>
       <button className="primary shrink" onClick={repeat} aria-label={`Repeat ${workout.name || formatDate(workout.date)}`}>
         Repeat
@@ -362,6 +392,13 @@ function ActiveWorkout({
           <div className="card-kicker">{workout.date === localDate() ? `Today · ${formatDate(workout.date)}` : formatDate(workout.date)}</div>
           <div className="workout-title">{workout.name || (workout.date === localDate() ? "Today's workout" : 'Workout')}</div>
           {workout.copiedFrom != null && <RepeatedFrom id={workout.copiedFrom} />}
+          <button
+            className={isSaved(workout) ? 'link save-toggle on' : 'link save-toggle'}
+            onClick={() => updateWorkout(workout.id, { saved: !isSaved(workout) })}
+            aria-pressed={isSaved(workout)}
+          >
+            {isSaved(workout) ? '★ Saved' : '☆ Save this workout'}
+          </button>
           <div className="muted small">
             {done} of {workout.exerciseIds.length} exercises logged
           </div>

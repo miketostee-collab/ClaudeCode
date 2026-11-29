@@ -29,11 +29,16 @@ create table if not exists public.workouts (
   exercise_ids jsonb,
   created_at bigint,
   copied_from text,
+  saved boolean,
   client_updated_at bigint not null default 0,
   updated_at timestamptz not null default clock_timestamp(),
   deleted_at timestamptz,
   primary key (user_id, id)
 );
+
+-- Added later: whether a workout is listed under Saved workouts (null = saved, as for
+-- workouts from before the column existed).
+alter table public.workouts add column if not exists saved boolean;
 
 create table if not exists public.entries (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
@@ -78,3 +83,6 @@ begin
          using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()))', t);
   end loop;
 end $$;
+
+-- Make the API see any new columns straight away.
+notify pgrst, 'reload schema';

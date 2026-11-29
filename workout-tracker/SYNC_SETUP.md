@@ -36,7 +36,7 @@ two devices keeps their workouts in step. Takes about 15 minutes. Everything her
 
 On your phone open the app, go to **Settings**, and tap **Sign in with Google**. Whatever is already on the phone is uploaded. Then sign in on your other device; its data is merged in (same exercises are matched by name, and two workouts on the same day become one).
 
-- **Updating the server tables:** when a new version of the app adds a column, paste and run `supabase/schema.sql` again (it's safe to re-run). The exercise `video_url` column (your own how-to video links) was added this way; until it's run, everything else still syncs but those links stay on the device they were added on.
+- **Updating the server tables:** when a new version of the app adds a column, paste and run `supabase/schema.sql` again (it's safe to re-run). The exercise `video_url` column (your own how-to video links) and the workout `saved` column (saved workouts) were added this way; until it's run, everything else still syncs but those links and saved/unsaved choices stay on the device they were made on.
 - **Sign out** keeps the data on that device; it just stops syncing.
 - Sync runs when the app opens or comes to the front, a few seconds after each change, when you come back online, and from **Sync now**.
 - **iPhone, installed app:** if Google sign-in opens and then doesn't return to the installed app signed in, sign in once from Safari instead, or remove and re-add the home-screen app after signing in. This is an iOS limitation with home-screen apps.

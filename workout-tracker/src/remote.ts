@@ -9,7 +9,7 @@ const CHUNK = 500;
  * Columns added to supabase/schema.sql after sync first shipped. If the account's database
  * hasn't been updated yet, uploads leave these out instead of failing, so the rest still syncs.
  */
-const LATER_COLUMNS: Partial<Record<SyncedTable, string[]>> = { exercises: ['video_url'] };
+const LATER_COLUMNS: Partial<Record<SyncedTable, string[]>> = { exercises: ['video_url'], workouts: ['saved'] };
 
 /** The sync engine's view of the Supabase tables in supabase/schema.sql. */
 export function supabaseRemote(client: SupabaseClient): Remote {
