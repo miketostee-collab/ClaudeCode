@@ -219,6 +219,12 @@ p { margin: 0; }
 .check-row.on { background: color-mix(in srgb, var(--accent) 10%, transparent); font-weight: 600; }
 .check-row.on .check-badge { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .check-row:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.check-empty { padding: 12px; }
+
+/* Focus area picker when building a new workout */
+.focus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.focus-option { min-height: 46px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: inherit; font-weight: 600; font-size: 14px; padding: 0 2px; }
+.focus-option.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 
 .sticky-action { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 64px); background: var(--card); padding-top: 8px; z-index: 1; }
 .full { width: 100%; }

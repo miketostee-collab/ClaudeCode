@@ -6,10 +6,16 @@ interface Props {
   /** Selected ids in the order they will appear in the workout. */
   selected: string[];
   onChange: (ids: string[]) => void;
+  /** Show the search box (default true). */
+  search?: boolean;
+  /** Accessible name of the list (default "Exercises"). */
+  label?: string;
+  /** Shown when the list is empty and nothing is searched. */
+  empty?: string;
 }
 
 /** Searchable multi-select. Ticking an exercise appends it, so the numbers show workout order. */
-export default function ExerciseChecklist({ exercises, selected, onChange }: Props) {
+export default function ExerciseChecklist({ exercises, selected, onChange, search = true, label = 'Exercises', empty }: Props) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const shown = q ? exercises.filter((e) => e.name.toLowerCase().includes(q)) : exercises;
@@ -19,6 +25,7 @@ export default function ExerciseChecklist({ exercises, selected, onChange }: Pro
 
   return (
     <div className="stack checklist">
+      {search && (
       <input
         className="text-input"
         type="search"
@@ -27,7 +34,8 @@ export default function ExerciseChecklist({ exercises, selected, onChange }: Pro
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Search exercises"
       />
-      <ul className="plain-list check-list" role="group" aria-label="Exercises">
+      )}
+      <ul className="plain-list check-list" role="group" aria-label={label}>
         {shown.map((ex) => {
           const pos = selected.indexOf(ex.id);
           return (
@@ -40,7 +48,9 @@ export default function ExerciseChecklist({ exercises, selected, onChange }: Pro
             </li>
           );
         })}
-        {shown.length === 0 && <li className="muted small">No exercises match. Add new ones on the Exercises tab.</li>}
+        {shown.length === 0 && (
+          <li className="muted small check-empty">{q || !empty ? 'No exercises match. Add new ones on the Exercises tab.' : empty}</li>
+        )}
       </ul>
     </div>
   );
