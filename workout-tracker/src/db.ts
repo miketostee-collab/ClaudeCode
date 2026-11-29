@@ -111,6 +111,27 @@ export const DEFAULT_EXERCISES = [
   'Chin-up',
   'Hammer Curl',
   'Skull Crusher',
+  // Added in Dexie v7 (seeded into existing databases by that upgrade).
+  'Goblet Squat',
+  'Hack Squat',
+  'Step-up',
+  'Sumo Deadlift',
+  'Push-up',
+  'Incline Dumbbell Press',
+  'Cable Crossover',
+  'Arnold Press',
+  'Upright Row',
+  'Reverse Fly',
+  'Preacher Curl',
+  'Concentration Curl',
+  'Incline Dumbbell Curl',
+  'Close-Grip Bench Press',
+  'Overhead Tricep Extension',
+  'Tricep Kickback',
+  'T-Bar Row',
+  'Straight-Arm Pulldown',
+  'Back Extension',
+  'Inverted Row',
 ];
 
 /** A new id that will not clash with one made on another device. */
@@ -128,6 +149,11 @@ export function newId(): string {
 export function defaultExerciseId(name: string): string | undefined {
   const match = DEFAULT_EXERCISES.find((d) => d.toLowerCase() === name.trim().toLowerCase());
   return match ? 'default:' + match.toLowerCase().replace(/[^a-z0-9]+/g, '-') : undefined;
+}
+
+/** An exercise name for matching: lower case, letters and digits only ("Push-up" and "push up" match). */
+export function exerciseNameKey(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
 
 /** Built-in exercises as seeded rows. They count as unchanged (not dirty, time 0), so any edit made elsewhere wins. */
@@ -275,6 +301,16 @@ export class WorkoutDB extends Dexie {
           await tx.table(store).clear();
         }
         await tx.table('pendingDeletes').bulkPut(gone);
+      });
+    // v7: more built-in exercises. Adds each one that is missing, skipping any the person
+    // already made themselves under the same name (ignoring case, spaces and punctuation).
+    this.version(7)
+      .stores({})
+      .upgrade(async (tx) => {
+        untracked(tx);
+        const have = new Set(((await tx.table('exercises_u').toArray()) as Exercise[]).map((e) => exerciseNameKey(e.name)));
+        const missing = DEFAULT_EXERCISES.filter((n) => !have.has(exerciseNameKey(n)));
+        await tx.table('exercises_u').bulkPut(seedExercises(missing));
       });
 
     // The app uses the new tables under their usual names.
