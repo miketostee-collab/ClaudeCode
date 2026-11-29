@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   createWorkout,
@@ -18,9 +18,10 @@ import {
   type Unit,
   type Workout,
 } from '../db';
-import { formatDate, formatMaxSet, relativeDay } from '../prefs';
+import { formatDate, formatMaxSet, relativeDay, usePref } from '../prefs';
 import { FOCUS_AREAS, shortlist, type FocusArea } from '../focusArea';
 import ExerciseChecklist from './ExerciseChecklist';
+import { ExerciseDetail } from './ExercisesScreen';
 import HistoryChart from './HistoryChart';
 import MaxSetEditor, { maxSetComplete, maxSetFrom, toMaxSet, type MaxSetInput } from './MaxSetEditor';
 
@@ -140,12 +141,38 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
     setFocus(f);
   }
   const [error, setError] = useState<string | null>(null);
+  // Build a new workout or repeat a previous one; remembered on this phone.
+  const [mode, setMode] = usePref<'build' | 'repeat'>('startMode', 'build');
+  // An exercise opened from the list to read its guide; your picks stay while you look.
+  const [viewing, setViewing] = useState<string | null>(null);
+  const scrollBack = useRef(0);
+  useLayoutEffect(() => {
+    window.scrollTo(0, viewing ? 0 : scrollBack.current);
+  }, [viewing]);
   const recent = useLiveQuery(async () => {
-    const ws = (await listWorkouts()).filter((w) => w.date !== day).slice(0, 5);
+    const ws = (await listWorkouts()).filter((w) => w.date !== day).slice(0, 10);
     const entries = await Promise.all(ws.map((w) => listWorkoutEntries(w.id)));
     return ws.map((w, i) => ({ w, entries: entries[i] }));
   }, [day]);
   const isToday = day === localDate();
+  const canRepeat = !!recent && recent.length > 0;
+  const showing = canRepeat ? mode : 'build';
+
+  function openExercise(id: string) {
+    scrollBack.current = window.scrollY;
+    setViewing(id);
+  }
+  const viewed = viewing ? exercises.find((e) => e.id === viewing) : undefined;
+  if (viewed) {
+    return (
+      <ExerciseDetail
+        exercise={viewed}
+        onBack={() => setViewing(null)}
+        backLabel={isToday ? "‹ Back to today's workout" : '‹ Back to your workout'}
+        browseOnly
+      />
+    );
+  }
 
   async function start() {
     try {
@@ -157,7 +184,18 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
 
   return (
     <>
-      {recent && recent.length > 0 && (
+      {canRepeat && (
+        <div className="segmented" role="tablist" aria-label="New workout">
+          <button role="tab" aria-selected={showing === 'build'} className={showing === 'build' ? 'seg active' : 'seg'} onClick={() => setMode('build')}>
+            Build new
+          </button>
+          <button role="tab" aria-selected={showing === 'repeat'} className={showing === 'repeat' ? 'seg active' : 'seg'} onClick={() => setMode('repeat')}>
+            Repeat previous
+          </button>
+        </div>
+      )}
+
+      {showing === 'repeat' && recent && (
         <section className="card stack repeat-card">
           <div>
             <div className="card-kicker">Repeat a previous workout</div>
@@ -168,17 +206,13 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
           {recent.map(({ w, entries }) => (
             <RepeatOption key={w.id} day={day} workout={w} entries={entries} exercises={exercises} onError={setError} />
           ))}
+          {error && <div className="error" role="alert">{error}</div>}
         </section>
       )}
 
+      {showing === 'build' && (
       <section className="card stack">
-        <div className="card-kicker">
-          {recent && recent.length > 0
-            ? 'Or build a new workout'
-            : isToday
-              ? `Start today's workout · ${formatDate(day)}`
-              : `Add a workout for ${formatDate(day)}`}
-        </div>
+        <div className="card-kicker">{isToday ? `Start today's workout · ${formatDate(day)}` : `Add a workout for ${formatDate(day)}`}</div>
         <span className="label" id="focus-label">Focus area</span>
         <div className="focus-grid" role="radiogroup" aria-labelledby="focus-label">
           {FOCUS_AREAS.map((f) => (
@@ -209,6 +243,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
               search={false}
               label={`${focus} exercises`}
               empty={`No ${focus.toLowerCase()} exercises yet. Add one on the Exercises tab, or pick from other muscle groups below.`}
+              onInfo={openExercise}
             />
           </>
         ) : (
@@ -218,9 +253,11 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
           {focus ? '+ Add exercises from other muscle groups' : 'Or pick from all exercises'}
           {otherPicked > 0 ? ` (${otherPicked} picked)` : ''} {showOthers ? '▴' : '▾'}
         </button>
-        {showOthers && <ExerciseChecklist exercises={others} selected={selected} onChange={setSelected} label={focus ? 'Other exercises' : 'Exercises'} />}
+        {showOthers && (
+          <ExerciseChecklist exercises={others} selected={selected} onChange={setSelected} label={focus ? 'Other exercises' : 'Exercises'} onInfo={openExercise} />
+        )}
         {error && <div className="error" role="alert">{error}</div>}
-        {/* Only float the button once something is picked, so it doesn't cover the Repeat options. */}
+        {/* Only float the button once something is picked. */}
         <div className={selected.length > 0 ? 'sticky-action' : undefined}>
           <button className="primary full" disabled={selected.length === 0} onClick={start}>
             {selected.length === 0
@@ -229,6 +266,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
           </button>
         </div>
       </section>
+      )}
     </>
   );
 }

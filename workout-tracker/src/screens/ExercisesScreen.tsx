@@ -87,7 +87,21 @@ export default function ExercisesScreen({ exercises }: { exercises: Exercise[] }
   );
 }
 
-function ExerciseDetail({ exercise, onBack }: { exercise: Exercise; onBack: () => void }) {
+/**
+ * One exercise's guide, photos, muscles and max sets. `browseOnly` hides Rename and Delete
+ * (used when it is opened from the workout builder).
+ */
+export function ExerciseDetail({
+  exercise,
+  onBack,
+  backLabel = '‹ All exercises',
+  browseOnly = false,
+}: {
+  exercise: Exercise;
+  onBack: () => void;
+  backLabel?: string;
+  browseOnly?: boolean;
+}) {
   const guide = guideFor(exercise);
   const photos = photosFor(exercise);
   const [renaming, setRenaming] = useState(false);
@@ -115,7 +129,7 @@ function ExerciseDetail({ exercise, onBack }: { exercise: Exercise; onBack: () =
   return (
     <div className="stack">
       <button className="link back-link" onClick={onBack}>
-        ‹ All exercises
+        {backLabel}
       </button>
 
       <section className="card stack">
@@ -202,6 +216,11 @@ function ExerciseDetail({ exercise, onBack }: { exercise: Exercise; onBack: () =
         )}
       </section>
 
+      {browseOnly ? (
+        <button className="primary full" onClick={onBack}>
+          {backLabel.replace(/^‹ /, '')}
+        </button>
+      ) : (
       <div className="row">
         <button className="secondary" onClick={() => setRenaming(true)} disabled={renaming}>
           Rename
@@ -210,6 +229,7 @@ function ExerciseDetail({ exercise, onBack }: { exercise: Exercise; onBack: () =
           Delete
         </button>
       </div>
+      )}
     </div>
   );
 }
