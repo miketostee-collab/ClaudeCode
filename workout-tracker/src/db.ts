@@ -80,6 +80,20 @@ function upgradeEntry<T>(e: EntryV1<T>): Omit<T, 'sets'> & { sets: SetEntry[] } 
 
 export type NewEntry = Omit<Entry, 'id' | 'date' | 'timestamp' | keyof Tracked> & { timestamp?: number };
 
+/** Added in Dexie v8 (seeded into existing databases by that upgrade). */
+const KETTLEBELL_EXERCISES = [
+  'Kettlebell Swing',
+  'Kettlebell Clean',
+  'Kettlebell Press',
+  'Kettlebell Row',
+  'Kettlebell Floor Press',
+  'Turkish Get-Up',
+  'Kettlebell Front Squat',
+  'Kettlebell Thruster',
+  'Kettlebell Sumo High Pull',
+  'Kettlebell Windmill',
+];
+
 export const DEFAULT_EXERCISES = [
   'Bench Press',
   'Squat',
@@ -132,7 +146,9 @@ export const DEFAULT_EXERCISES = [
   'Straight-Arm Pulldown',
   'Back Extension',
   'Inverted Row',
+  ...KETTLEBELL_EXERCISES,
 ];
+
 
 /** A new id that will not clash with one made on another device. */
 export function newId(): string {
@@ -159,6 +175,17 @@ export function exerciseNameKey(name: string): string {
 /** Built-in exercises as seeded rows. They count as unchanged (not dirty, time 0), so any edit made elsewhere wins. */
 function seedExercises(names: string[] = DEFAULT_EXERCISES): Exercise[] {
   return names.map((name) => ({ id: defaultExerciseId(name)!, name, updatedAt: 0, dirty: 0 }));
+}
+
+/**
+ * Upgrade step that adds the given built-in exercises the database doesn't have yet, skipping any the
+ * person already made themselves under the same name (ignoring case, spaces and punctuation).
+ */
+async function addMissingDefaults(tx: Transaction, names: string[]) {
+  untracked(tx);
+  const have = new Set(((await tx.table('exercises_u').toArray()) as Exercise[]).map((e) => exerciseNameKey(e.name)));
+  const missing = names.filter((n) => !have.has(exerciseNameKey(n)));
+  await tx.table('exercises_u').bulkPut(seedExercises(missing));
 }
 
 /**
@@ -306,12 +333,9 @@ export class WorkoutDB extends Dexie {
     // already made themselves under the same name (ignoring case, spaces and punctuation).
     this.version(7)
       .stores({})
-      .upgrade(async (tx) => {
-        untracked(tx);
-        const have = new Set(((await tx.table('exercises_u').toArray()) as Exercise[]).map((e) => exerciseNameKey(e.name)));
-        const missing = DEFAULT_EXERCISES.filter((n) => !have.has(exerciseNameKey(n)));
-        await tx.table('exercises_u').bulkPut(seedExercises(missing));
-      });
+      .upgrade((tx) => addMissingDefaults(tx, DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n))));
+    // v8: kettlebell exercises, added the same way (only these, so a built-in deleted since v7 stays deleted).
+    this.version(8).stores({}).upgrade((tx) => addMissingDefaults(tx, KETTLEBELL_EXERCISES));
 
     // The app uses the new tables under their usual names.
     this.exercises = this.table('exercises_u');
