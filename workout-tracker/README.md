@@ -11,6 +11,8 @@ works fully without an account. Optionally, **Settings > Sign in with Google** s
 devices through Supabase once that is set up: see [SYNC_SETUP.md](SYNC_SETUP.md).
 **Settings > Export backup** still saves a file copy.
 
+**Settings > Weight calculator** is a reference page for loading a 20 kg bar: for every total from 20 kg to 160 kg in 5 kg steps it draws the bar with the plates for each side, colour coded like the gym's plates (blue 20, yellow 15, green 10, grey 5, red 2.5 kg), using the fewest plates.
+
 ## Commands
 
 ```sh
@@ -30,6 +32,7 @@ npm run preview    # serve the production build
 - `src/sync.ts` – two-way sync engine (download, apply, merge duplicates, upload); `src/remote.ts` Supabase calls; `src/account.ts` Google sign-in and when to sync.
 - `supabase/schema.sql` – server tables and row-level security.
 - `src/prefs.ts` – per-device preferences (unit, last selected exercise) and formatting helpers.
+- `src/plates.ts` – plate colours and which plates go on each side for a total (weight calculator on Settings, `screens/PlateCalculator.tsx`).
 - `src/screens/` – Workout (today / previous), Quick log, History, Exercises, Settings screens plus shared picker/stepper.
 - `public/sw.js` – hand-written service worker for offline use; `public/manifest.webmanifest` for install.
 

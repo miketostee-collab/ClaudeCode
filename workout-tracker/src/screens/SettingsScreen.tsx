@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { exportData, importData, localDate, type Unit } from '../db';
 import { signIn, signOut, syncAvailable, syncNow, useAccount } from '../account';
 import { relativeTime } from '../prefs';
+import PlateCalculator from './PlateCalculator';
 
 function AccountCard() {
   const a = useAccount();
@@ -52,6 +53,7 @@ export default function SettingsScreen({ unit, onUnit }: { unit: Unit; onUnit: (
   const fileRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const account = useAccount();
+  const [calculator, setCalculator] = useState(false);
 
   async function doExport() {
     const data = await exportData();
@@ -79,9 +81,25 @@ export default function SettingsScreen({ unit, onUnit }: { unit: Unit; onUnit: (
     }
   }
 
+  if (calculator) return <PlateCalculator onBack={() => setCalculator(false)} />;
+
   return (
     <div className="stack">
       <AccountCard />
+
+      <section className="card stack">
+        <div className="card-kicker">Weight calculator</div>
+        <p className="muted small">Which plates to put on the bar for any weight from 20 to 160 kg.</p>
+        <button
+          className="primary"
+          onClick={() => {
+            setCalculator(true);
+            window.scrollTo(0, 0);
+          }}
+        >
+          Weight calculator
+        </button>
+      </section>
 
       <section className="card stack">
         <div className="card-kicker">Weight unit</div>
