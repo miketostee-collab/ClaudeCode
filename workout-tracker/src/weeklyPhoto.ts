@@ -57,7 +57,7 @@ export const WEEKLY_PHOTOS: WeeklyPhoto[] = [
   {
     file: 'barbell-bench-press.jpg',
     alt: 'Man lowering a barbell on the bench press in a dim gym',
-    credit: 'U.S. Air Force',
+    credit: 'U.S. Department of Defense (DVIDS)',
     source: 'https://commons.wikimedia.org/wiki/File:Pumping_Iron_DVIDS872677.jpg',
   },
 ];
