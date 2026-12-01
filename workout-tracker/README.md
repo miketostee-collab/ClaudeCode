@@ -39,7 +39,7 @@ npm run preview    # serve the production build
 - `src/plates.ts` – plate colours and which plates go on each side for a total (weight calculator on Settings, `screens/PlateCalculator.tsx`).
 - `src/insights.ts` – the Home screen's numbers and suggestions (pure functions of the entries; `insights.test.ts`).
 - `src/homePhoto.ts` – the Home screen's photo of the day: the list of photos in `public/home-photos/` and `photoForDay`, which picks one by day number (`homePhoto.test.ts`).
-- `src/celebrate.ts` – the 💪 that float up after saving or updating an exercise (skipped with reduced motion; `celebrate.test.ts`).
+- `src/celebrate.ts` – the stream of 💪 that float slowly up after saving or updating an exercise (skipped with reduced motion; `celebrate.test.ts`).
 - `src/screens/` – Home (insights), Workout (today / previous), Quick log, History, Exercises, Settings screens plus shared picker/stepper.
 - `public/sw.js` – hand-written service worker for offline use; `public/manifest.webmanifest` for install.
 
