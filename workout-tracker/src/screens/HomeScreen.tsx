@@ -5,7 +5,7 @@ import { computeInsights, type Insights, type WeekBar } from '../insights';
 import { shortDay } from '../chartData';
 import { fmtNum, relativeDay } from '../prefs';
 import HistoryChart from './HistoryChart';
-import { photoForWeek, photoUrl } from '../weeklyPhoto';
+import { photoForDay, photoUrl } from '../homePhoto';
 
 interface Props {
   exercises: Exercise[];
@@ -24,7 +24,7 @@ export default function HomeScreen({ exercises, unit, onStartWorkout }: Props) {
   if (insights.empty) {
     return (
       <div className="stack">
-        <WeeklyPhoto today={today} />
+        <DailyPhoto today={today} />
         <section className="card hero-card">
           <div className="card-kicker">Welcome</div>
           <p className="hero-text">{insights.messages[0]}</p>
@@ -45,7 +45,7 @@ export default function HomeScreen({ exercises, unit, onStartWorkout }: Props) {
 
   return (
     <div className="stack">
-      <WeeklyPhoto today={today} />
+      <DailyPhoto today={today} />
       <Motivation messages={insights.messages} />
       <KeyStats insights={insights} today={today} />
       <Progress insights={insights} exercises={exercises} unit={unit} />
@@ -54,19 +54,15 @@ export default function HomeScreen({ exercises, unit, onStartWorkout }: Props) {
   );
 }
 
-/** A fitness photo that changes every Monday (src/weeklyPhoto.ts). */
-function WeeklyPhoto({ today }: { today: string }) {
-  const photo = photoForWeek(today);
+/** A fitness photo that changes every day (src/homePhoto.ts). */
+function DailyPhoto({ today }: { today: string }) {
+  const photo = photoForDay(today);
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
-    <figure className="week-photo">
-      <img src={photoUrl(photo)} alt={photo.alt} width={960} height={720} onError={() => setFailed(true)} />
-      <span className="week-photo-tag">Photo of the week</span>
-      <figcaption>
-        Photo: {photo.credit} ·{' '}
-        <a href={photo.source} target="_blank" rel="noreferrer">public domain</a>
-      </figcaption>
+    <figure className="home-photo">
+      <img src={photoUrl(photo)} alt={photo.alt} onError={() => setFailed(true)} />
+      <span className="home-photo-tag">Photo of the day</span>
     </figure>
   );
 }
