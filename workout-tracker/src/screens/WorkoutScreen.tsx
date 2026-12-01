@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { celebrate } from '../celebrate';
 import {
   createWorkout,
   deleteWorkout,
@@ -572,7 +571,6 @@ function WorkoutEntryForm({
     e.preventDefault();
     try {
       await saveWorkoutEntry(workout.id, exerciseId, { unit: formUnit, ...toMaxSet(rows), notes });
-      celebrate();
       onSaved();
     } catch (err) {
       setError((err as Error).message);

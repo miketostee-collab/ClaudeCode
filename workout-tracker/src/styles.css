@@ -366,20 +366,3 @@ p { margin: 0; }
 .focus-pill b { margin-left: 2px; }
 .focus-pill.good { background: color-mix(in srgb, var(--accent) 18%, var(--card)); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .focus-pill.low { background: color-mix(in srgb, var(--danger) 12%, var(--card)); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
-
-/* Celebration (celebrate.ts): 💪 float up after saving an exercise. Never blocks taps. */
-.celebrate { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1000; }
-.celebrate-bubble {
-  position: absolute; bottom: 0; line-height: 1; opacity: 0;
-  transform: translate(0, 100%) rotate(var(--tilt, 0deg));
-  animation-name: celebrate-rise; animation-timing-function: cubic-bezier(.2,.7,.4,1); animation-fill-mode: both;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45));
-  will-change: transform, opacity;
-}
-@keyframes celebrate-rise {
-  0% { opacity: 0; transform: translate(0, 100%) scale(.6) rotate(var(--tilt, 0deg)); }
-  12% { opacity: 1; transform: translate(0, -8vh) scale(1.05) rotate(var(--tilt, 0deg)); }
-  75% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--drift, 0px), -105vh) scale(.9) rotate(calc(var(--tilt, 0deg) * -1)); }
-}
-@media (prefers-reduced-motion: reduce) { .celebrate { display: none; } }
