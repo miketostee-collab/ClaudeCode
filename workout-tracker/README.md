@@ -13,6 +13,8 @@ works fully without an account. Optionally, **Settings > Sign in with Google** s
 devices through Supabase once that is set up: see [SYNC_SETUP.md](SYNC_SETUP.md).
 **Settings > Export backup** still saves a file copy.
 
+The app uses one always-dark **Midnight Navy** theme (deep blue-slate with a cyan accent), whatever the phone's light or dark setting.
+
 **Settings > Weight calculator** is a reference page for loading a 20 kg bar: for every total from 20 kg to 160 kg in 5 kg steps it draws the bar with the plates for each side, colour coded like the gym's plates (blue 20, yellow 15, green 10, grey 5, red 2.5 kg), using the fewest plates.
 
 ## Commands

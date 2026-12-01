@@ -1,38 +1,20 @@
 :root {
-  --bg: #f4f5f7;
-  --card: #ffffff;
-  --text: #15181d;
-  --muted: #6b7280;
-  --border: #e3e5e9;
-  --accent: #16a34a;
-  --accent-text: #ffffff;
-  --danger: #dc2626;
-  --input: #f1f2f4;
+  /* Midnight Navy: the app is always dark (deep blue-slate with a cyan accent). */
+  --bg: #0b1220;
+  --card: #141d2f;
+  --text: #e8eefb;
+  --muted: #8fa0bd;
+  --border: #24314a;
+  --accent: #38bdf8;
+  --accent-text: #04131d;
+  --danger: #fb7185;
+  --input: #1b2740;
   --radius: 14px;
-  --md-body: #e3e6ea;
-  --md-idle: #c4c9d0;
-  --md-primary: #d32f2f;
-  --md-secondary: #f4a09a;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111418;
-    --card: #1b1f25;
-    --text: #f2f4f7;
-    --muted: #9aa3af;
-    --border: #2a3039;
-    --accent: #4ade80;
-    --accent-text: #0b1a10;
-    --danger: #f87171;
-    --input: #242a32;
-    --md-body: #2a3039;
-    --md-idle: #444c58;
-    --md-primary: #ef5350;
-    --md-secondary: #9a4a48;
-    color-scheme: dark;
-  }
+  --md-body: #22304a;
+  --md-idle: #3a4a68;
+  --md-primary: #f43f5e;
+  --md-secondary: #8b3a55;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -271,7 +253,7 @@ p { margin: 0; }
 .ex-title { margin: 0; font-size: 24px; }
 .ex-photos { margin: 0; }
 .ex-photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.ex-photo-pair img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; background: var(--border, #e5e7eb); }
+.ex-photo-pair img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; background: var(--border); }
 .ex-photos figcaption { margin-top: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .chip { padding: 4px 10px; border-radius: 999px; background: var(--input); border: 1px solid var(--border); font-size: 13px; }
@@ -298,10 +280,7 @@ p { margin: 0; }
 .guide-steps, .guide-tips { margin: 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.45; }
 
 /* History chart: weight (left axis) and reps (right axis) per day */
-:root { --series-weight: #257de0; --series-reps: #f47230; --grid: #e7e7e7; --axis: #c2c2c2; }
-@media (prefers-color-scheme: dark) {
-  :root { --series-weight: #338ced; --series-reps: #e76624; --grid: #303030; --axis: #474747; }
-}
+:root { --series-weight: #60a5fa; --series-reps: #fbbf24; --grid: #1f2a40; --axis: #34425e; }
 .chart-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; }
 .chart-embedded { padding: 12px 0 0; }
 .wx-chart { margin: 0 12px 14px; border-top: 1px solid var(--border); }
@@ -353,12 +332,8 @@ p { margin: 0; }
 .plate-chips { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .plate-chips .muted { margin-right: 2px; }
 .plate-svg { display: block; width: 100%; height: auto; margin-top: 6px; }
-.bar-steel { fill: #a9afb7; }
-.bar-collar { fill: #6b7280; }
-@media (prefers-color-scheme: dark) {
-  .bar-steel { fill: #8a929c; }
-  .bar-collar { fill: #c4c9d0; }
-}
+.bar-steel { fill: #8a929c; }
+.bar-collar { fill: #c4c9d0; }
 
 /* Home tab (screens/HomeScreen.tsx): insights worked out from the logged history. */
 .hero-card { border-left: 4px solid var(--accent); display: grid; gap: 6px; }
