@@ -89,7 +89,7 @@ export default function SettingsScreen({ unit, onUnit }: { unit: Unit; onUnit: (
 
       <section className="card stack">
         <div className="card-kicker">Weight calculator</div>
-        <p className="muted small">Which plates to put on the bar for any weight from 20 to 160 kg.</p>
+        <p className="muted small">Type a weight and see which plates go on each side of the bar.</p>
         <button
           className="primary"
           onClick={() => {

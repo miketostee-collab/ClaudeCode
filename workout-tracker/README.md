@@ -15,7 +15,7 @@ devices through Supabase once that is set up: see [SYNC_SETUP.md](SYNC_SETUP.md)
 
 The app uses one always-dark **Midnight Navy** theme (deep blue-slate with a cyan accent), whatever the phone's light or dark setting.
 
-**Settings > Weight calculator** is a reference page for loading a 20 kg bar: for every total from 20 kg to 160 kg in 5 kg steps it draws the bar with the plates for each side, colour coded like the gym's plates (blue 20, yellow 15, green 10, grey 5, red 2.5 kg), using the fewest plates.
+**Settings > Weight calculator** loads a 20 kg bar for you: type a total weight (or step it with − / + in 5 kg steps) and it draws the bar with the plates for each side, colour coded like the gym's plates (blue 20, yellow 15, green 10, grey 5, red 2.5 kg), using the fewest plates. It handles 20 to 200 kg; a weight it can't make exactly (not a 5 kg step) offers the nearest totals below and above, and a weight under the bar or over 200 kg gets a message. The last weight typed is remembered on the phone.
 
 ## Commands
 

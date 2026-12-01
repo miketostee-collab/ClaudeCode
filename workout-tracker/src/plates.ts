@@ -33,9 +33,39 @@ export function platesPerSide(total: number, bar = BAR_KG): Plate[] | null {
   return Math.abs(left) < 1e-9 ? out : null;
 }
 
-/** Every total on the reference page: 20 kg (just the bar) to 160 kg in 5 kg steps. */
-export function referenceTotals(from = 20, to = 160, step = 5): number[] {
-  const out: number[] = [];
-  for (let t = from; t <= to; t += step) out.push(t);
-  return out;
+/** Heaviest total the calculator handles (plates still fit on the drawing). */
+export const MAX_TOTAL_KG = 200;
+
+/** Smallest jump between loadable totals: the lightest plate on each side. */
+export const STEP_KG = 2 * PLATES[PLATES.length - 1].kg;
+
+export type PlateLoad =
+  | { kind: 'empty' }
+  | { kind: 'invalid' }
+  | { kind: 'below'; total: number }
+  | { kind: 'above'; total: number }
+  | { kind: 'inexact'; total: number; lower: number; upper: number }
+  | { kind: 'ok'; total: number; plates: Plate[] };
+
+/** Reads what was typed ("82.5" or "82,5") as kg; null if blank, NaN if not a number. */
+export function parseKg(text: string): number | null {
+  const t = text.trim().replace(',', '.');
+  if (t === '') return null;
+  return /^\d*\.?\d*$/.test(t) && t !== '.' ? Number(t) : NaN;
+}
+
+/**
+ * What the calculator shows for a typed total: the plates per side, or why it can't be loaded
+ * (below the bar, over MAX_TOTAL_KG, or not a multiple of STEP_KG, with the nearest loadable totals).
+ */
+export function plateLoad(text: string): PlateLoad {
+  const total = parseKg(text);
+  if (total === null) return { kind: 'empty' };
+  if (Number.isNaN(total)) return { kind: 'invalid' };
+  if (total < BAR_KG) return { kind: 'below', total };
+  if (total > MAX_TOTAL_KG) return { kind: 'above', total };
+  const plates = platesPerSide(total);
+  if (plates) return { kind: 'ok', total, plates };
+  const lower = BAR_KG + Math.floor((total - BAR_KG) / STEP_KG) * STEP_KG;
+  return { kind: 'inexact', total, lower, upper: Math.min(lower + STEP_KG, MAX_TOTAL_KG) };
 }

@@ -1,5 +1,6 @@
-import { BAR_KG, PLATES, platesPerSide, referenceTotals, type Plate } from '../plates';
-import { fmtNum } from '../prefs';
+import type { ReactNode } from 'react';
+import { BAR_KG, MAX_TOTAL_KG, PLATES, STEP_KG, parseKg, plateLoad, type Plate } from '../plates';
+import { fmtNum, usePref } from '../prefs';
 
 /** Drawing size per plate (viewBox units): bigger plates are taller and thicker. */
 const SIZE: Record<number, { h: number; w: number }> = {
@@ -53,8 +54,54 @@ function sideText(plates: Plate[]) {
   return plates.map((p) => `${fmtNum(p.kg)} ${p.name.toLowerCase()}`).join(', ');
 }
 
-/** Reference page: which plates to load for every total from 20 to 160 kg in 5 kg steps. */
+/** The next loadable total above (+1) or below (−1) what was typed, kept between the bar and the maximum. */
+function stepFrom(text: string, dir: 1 | -1): number {
+  const n = parseKg(text);
+  if (n === null || Number.isNaN(n)) return BAR_KG;
+  const k = (n - BAR_KG) / STEP_KG;
+  const next = BAR_KG + (dir > 0 ? Math.floor(k + 1e-9) + 1 : Math.ceil(k - 1e-9) - 1) * STEP_KG;
+  return Math.min(MAX_TOTAL_KG, Math.max(BAR_KG, next));
+}
+
+/** Type a total weight and see the bar loaded with the plates for each side. */
 export default function PlateCalculator({ onBack }: { onBack: () => void }) {
+  const [text, setText] = usePref<string>('plateWeight', '60');
+  const load = plateLoad(text);
+  const plates = load.kind === 'ok' ? load.plates : [];
+
+  let message: ReactNode = null;
+  if (load.kind === 'empty') message = <p className="muted small plate-msg">Type a weight to see the plates.</p>;
+  else if (load.kind === 'invalid') message = <p className="error plate-msg">Type a number, like 82.5.</p>;
+  else if (load.kind === 'below')
+    message = (
+      <p className="error plate-msg">
+        {fmtNum(load.total)} kg is lighter than the {BAR_KG} kg bar on its own.
+      </p>
+    );
+  else if (load.kind === 'above')
+    message = (
+      <p className="error plate-msg">
+        The calculator goes up to {MAX_TOTAL_KG} kg. {fmtNum(load.total)} kg is too heavy.
+      </p>
+    );
+  else if (load.kind === 'inexact')
+    message = (
+      <div className="plate-inexact">
+        <p className="error plate-msg">
+          {fmtNum(load.total)} kg can't be made exactly with these plates. Totals go up in {STEP_KG} kg steps.
+        </p>
+        <div className="plate-nearest">
+          {[load.lower, load.upper]
+            .filter((t, i, a) => a.indexOf(t) === i)
+            .map((t) => (
+              <button key={t} className="secondary" onClick={() => setText(String(t))}>
+                Use {fmtNum(t)} kg
+              </button>
+            ))}
+        </div>
+      </div>
+    );
+
   return (
     <div className="stack">
       <button className="link back-link" onClick={onBack}>
@@ -63,9 +110,61 @@ export default function PlateCalculator({ onBack }: { onBack: () => void }) {
       <h2 className="ex-title">Weight calculator</h2>
 
       <section className="card stack">
+        <label className="label" htmlFor="plate-weight">
+          Total weight, including the {BAR_KG} kg bar
+        </label>
+        <div className="stepper">
+          <button className="step-btn" aria-label={`${STEP_KG} kg less`} onClick={() => setText(String(stepFrom(text, -1)))}>
+            −
+          </button>
+          <div className="step-input-wrap">
+            <input
+              id="plate-weight"
+              className="step-input"
+              inputMode="decimal"
+              enterKeyHint="done"
+              autoComplete="off"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onFocus={(e) => e.target.select()}
+            />
+            <span className="step-suffix">kg</span>
+          </div>
+          <button className="step-btn" aria-label={`${STEP_KG} kg more`} onClick={() => setText(String(stepFrom(text, 1)))}>
+            +
+          </button>
+        </div>
+
+        {message}
+
+        {load.kind === 'ok' && (
+          <div className="plate-result" aria-live="polite">
+            <div className="plate-head">
+              <strong className="plate-total">{fmtNum(load.total)} kg</strong>
+              <span className="plate-chips" aria-label={plates.length ? `Each side: ${sideText(plates)}` : 'Just the bar'}>
+                {plates.length === 0 ? (
+                  <span className="muted small">Just the bar</span>
+                ) : (
+                  <>
+                    <span className="muted small">each side</span>
+                    {plates.map((p, i) => (
+                      <span key={i} className="plate-chip" style={{ background: p.color, color: p.text }}>
+                        {fmtNum(p.kg)}
+                      </span>
+                    ))}
+                  </>
+                )}
+              </span>
+            </div>
+            <BarDiagram plates={plates} />
+          </div>
+        )}
+      </section>
+
+      <section className="card stack">
         <p className="small" style={{ margin: 0 }}>
-          Plates to put on <strong>each side</strong> of a {BAR_KG} kg bar, using the fewest plates. Load the heaviest
-          plates first, nearest the middle.
+          Plates go on <strong>each side</strong>, using the fewest plates. Load the heaviest plates first, nearest the
+          middle.
         </p>
         <ul className="plate-legend" aria-label="Plate colours">
           {PLATES.map((p) => (
@@ -78,34 +177,6 @@ export default function PlateCalculator({ onBack }: { onBack: () => void }) {
           ))}
         </ul>
       </section>
-
-      <ol className="plate-list card">
-        {referenceTotals().map((total) => {
-          const plates = platesPerSide(total) ?? [];
-          return (
-            <li key={total} className="plate-row">
-              <div className="plate-head">
-                <strong className="plate-total">{total} kg</strong>
-                <span className="plate-chips" aria-label={plates.length ? `Each side: ${sideText(plates)}` : 'Just the bar'}>
-                  {plates.length === 0 ? (
-                    <span className="muted small">Just the bar</span>
-                  ) : (
-                    <>
-                      <span className="muted small">each side</span>
-                      {plates.map((p, i) => (
-                        <span key={i} className="plate-chip" style={{ background: p.color, color: p.text }}>
-                          {fmtNum(p.kg)}
-                        </span>
-                      ))}
-                    </>
-                  )}
-                </span>
-              </div>
-              <BarDiagram plates={plates} />
-            </li>
-          );
-        })}
-      </ol>
     </div>
   );
 }
