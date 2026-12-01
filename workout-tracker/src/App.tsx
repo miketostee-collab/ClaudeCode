@@ -7,10 +7,12 @@ import HistoryScreen from './screens/HistoryScreen';
 import ExercisesScreen from './screens/ExercisesScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import WorkoutScreen from './screens/WorkoutScreen';
+import HomeScreen from './screens/HomeScreen';
 
-type Tab = 'workout' | 'log' | 'history' | 'exercises' | 'settings';
+type Tab = 'home' | 'workout' | 'log' | 'history' | 'exercises' | 'settings';
 
 const TABS: { id: Tab; label: string; title: string; icon: string }[] = [
+  { id: 'home', label: 'Home', title: 'Home', icon: '⌂' },
   { id: 'workout', label: 'Workout', title: 'Workouts', icon: '◉' },
   { id: 'log', label: 'Quick log', title: 'Quick log', icon: '＋' },
   { id: 'history', label: 'History', title: 'History', icon: '☰' },
@@ -19,7 +21,7 @@ const TABS: { id: Tab; label: string; title: string; icon: string }[] = [
 ];
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('workout');
+  const [tab, setTab] = useState<Tab>('home');
   const [unit, setUnit] = useUnit();
   const [selectedId, setSelectedId] = useSelectedExercise();
   const exercises = useLiveQuery(() => listExercises(), []);
@@ -35,6 +37,8 @@ export default function App() {
       <main className="content">
         {exercises === undefined ? (
           <p className="muted">Loading…</p>
+        ) : tab === 'home' ? (
+          <HomeScreen exercises={exercises} unit={unit} onStartWorkout={() => setTab('workout')} />
         ) : tab === 'workout' ? (
           <WorkoutScreen exercises={exercises} unit={unit} />
         ) : tab === 'log' ? (
