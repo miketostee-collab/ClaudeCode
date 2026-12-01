@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { celebrate } from '../celebrate';
 import { addEntry, getLastEntry, listEntries, localDate, timestampForDay, type Exercise, type Unit } from '../db';
 import { fmtNum, formatDate, formatMaxSet, relativeDay, entryTime } from '../prefs';
 import ExercisePicker from './ExercisePicker';
@@ -56,7 +55,6 @@ export default function LogScreen({ exercises, selected, onSelect, unit }: Props
     try {
       await addEntry({ exerciseId: exId, unit, ...toMaxSet(rows), notes, timestamp: timestampForDay(day) });
       setError(null);
-      celebrate();
       setToast(`Saved ${selected!.name}${day === today ? '' : ` for ${formatDate(day)}`}`);
     } catch (err) {
       setError((err as Error).message);
