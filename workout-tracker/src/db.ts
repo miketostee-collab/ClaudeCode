@@ -513,6 +513,11 @@ export function listEntries(exerciseId: string, database: WorkoutDB = db) {
     .toArray();
 }
 
+/** Every entry, in no particular order (for the Home screen's insights). */
+export function listAllEntries(database: WorkoutDB = db) {
+  return database.entries.toArray();
+}
+
 /** Checks a max set. Returns an error message, or null when it's valid. */
 export function validateMaxSet(set: { weight: number; reps: number }): string | null {
   if (!Number.isFinite(set.weight) || set.weight < 0) return 'Weight must be 0 or more.';
