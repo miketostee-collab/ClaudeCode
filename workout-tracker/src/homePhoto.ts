@@ -29,6 +29,14 @@ export const HOME_PHOTOS: HomePhoto[] = [
   { file: 'day-14.jpg', alt: 'Muscular man holding a kettlebell in front of him' },
   { file: 'day-15.jpg', alt: "Muscular man swinging a kettlebell at arm's length" },
   { file: 'day-16.jpg', alt: 'Muscular man doing a one-arm kettlebell snatch' },
+  { file: 'day-17.jpg', alt: 'Muscular man lifting two dumbbells in a cloud of chalk' },
+  { file: 'day-18.jpg', alt: 'Muscular man curling a dumbbell, holding another at his side' },
+  { file: 'day-19.jpg', alt: 'Muscular man curling a dumbbell in black and white' },
+  { file: 'day-20.jpg', alt: 'Muscular man flexing both biceps' },
+  { file: 'day-21.jpg', alt: 'Muscular man standing in a beam of light' },
+  { file: 'day-22.jpg', alt: 'Muscular man posing with hands on hips' },
+  { file: 'day-23.jpg', alt: 'Muscular man resting on a barbell in black and white' },
+  { file: 'day-24.jpg', alt: 'Bald muscular man posing in smoke, black and white' },
 ];
 
 /** Days since 1 January 1970 for a local day (YYYY-MM-DD). */
