@@ -101,6 +101,7 @@ export const VIDEOS: Record<string, ExerciseVideo> = {
   'Machine Shoulder Press': { id: 'yUPzAHvgx40', channel: 'Hammer Fitness' },
   'Cable Curl': { id: '16aEi1a68E0', channel: "Men's Health" },
   'Spider Curl': { id: '9Dd8iiEUs_Q', channel: 'PureGym' },
+  'Bicep Bent Barbell Curl': { id: 'SDFZBaJcTsU', channel: 'Travis Tarrant' },
   'Bench Dip': { id: '0326dy_-CzM', channel: 'LIVESTRONG' },
   'Diamond Push-up': { id: 'K8bKxVcwjrk', seconds: 21, channel: 'PureGym' },
   'Rack Pull': { id: 'WkfOa33J-QM', channel: 'Live Lean TV' },
