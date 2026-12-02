@@ -29,6 +29,7 @@ import {
   setExerciseVideo,
   updateEntry,
   defaultExerciseId,
+  exerciseNameKey,
   untracked,
   timestampForDay,
 } from './db';
@@ -330,6 +331,43 @@ describe('upgrade from version 9', () => {
     // "good mornings" isn't the same name as "Good Morning", so the built-in is added too.
     expect(ex).toHaveLength(DEFAULT_EXERCISES.length - 1 - 1 + 2);
     await up.delete();
+  });
+});
+
+describe('upgrade from version 10', () => {
+  it('adds the bent barbell curl, skipping it if the person already made one', async () => {
+    const stores = {
+      exercises_u: 'id, name, dirty',
+      workouts_u: 'id, date, dirty',
+      entries_u: 'id, exerciseId, date, workoutId, [exerciseId+timestamp], dirty',
+      pendingDeletes: 'key',
+      meta: 'key',
+    };
+    const v10 = DEFAULT_EXERCISES.slice(0, DEFAULT_EXERCISES.indexOf('Bicep Bent Barbell Curl')).filter((x) => x !== 'Pec Deck');
+    const seed = v10.map((x) => ({ id: defaultExerciseId(x)!, name: x, updatedAt: 0, dirty: 0 }));
+
+    const name = `test-upgrade10-${n++}`;
+    const old = await makeOld(name, 10, stores);
+    await old.table('exercises_u').bulkAdd(seed);
+    old.close();
+    const up = new WorkoutDB(name);
+    await up.open();
+    const ex = await listExercises(up);
+    expect(ex.find((e) => e.name === 'Pec Deck')).toBeUndefined();
+    expect(ex.find((e) => e.name === 'Bicep Bent Barbell Curl')).toMatchObject({ id: 'default:bicep-bent-barbell-curl', updatedAt: 0, dirty: 0 });
+    expect(ex).toHaveLength(DEFAULT_EXERCISES.length - 1);
+    await up.delete();
+
+    const name2 = `test-upgrade10-${n++}`;
+    const old2 = await makeOld(name2, 10, stores);
+    await old2.table('exercises_u').bulkAdd(seed);
+    await old2.table('exercises_u').add({ id: 'mine-ez', name: 'bicep bent barbell curl', updatedAt: 5, dirty: 0 });
+    old2.close();
+    const up2 = new WorkoutDB(name2);
+    await up2.open();
+    const ex2 = await listExercises(up2);
+    expect(ex2.filter((e) => exerciseNameKey(e.name) === 'bicepbentbarbellcurl').map((e) => e.id)).toEqual(['mine-ez']);
+    await up2.delete();
   });
 });
 

@@ -1140,6 +1140,23 @@ export const GUIDES: Record<string, ExerciseGuide> = {
       'Keep your chest on the bench throughout.',
     ],
   },
+  'Bicep Bent Barbell Curl': {
+    summary: 'A standing curl with a bent (EZ) bar. The angled grip turns your hands slightly in, which is easier on the wrists and elbows than a straight bar.',
+    equipment: 'EZ curl bar (bent barbell)',
+    primary: ['Biceps'],
+    secondary: ['Brachialis', 'Forearms (brachioradialis)'],
+    steps: [
+      'Stand tall holding the EZ bar on the inner or outer bends with an underhand grip, arms straight.',
+      'Keep your elbows by your sides and your shoulders back.',
+      'Curl the bar up towards your shoulders without moving your elbows forward.',
+      'Squeeze the biceps at the top, then lower slowly to straight arms.',
+    ],
+    tips: [
+      'The outer grip works more of the inner (short) head, the inner grip more of the outer (long) head.',
+      "Don't lean back or swing the bar up with your hips.",
+      'Take about 2 seconds to lower each rep.',
+    ],
+  },
   'Bench Dip': {
     summary: 'A dip with your hands on a bench behind you and your feet in front. A simple triceps exercise that needs no dip station.',
     equipment: 'Bench or box (plates on your lap for extra load)',
