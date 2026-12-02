@@ -5,8 +5,8 @@ import { guideName } from './exerciseGuide';
 export interface ExerciseVideo {
   /** YouTube video id (the v= part of a watch link). */
   id: string;
-  /** Length, to show next to the button. */
-  seconds: number;
+  /** Length, to show next to the button (left out until it has been checked). */
+  seconds?: number;
   /** The YouTube channel that made it. */
   channel: string;
 }
@@ -90,6 +90,21 @@ export const VIDEOS: Record<string, ExerciseVideo> = {
   'Bicep Straight Barbell Curl': { id: 'LY1V6UbRHFM', seconds: 113, channel: 'ScottHermanFitness' },
   'Bicep seated dumbbell curl': { id: 'nZkCoxZun0Y', seconds: 94, channel: 'David Duncan' },
   'Box Squat Jump': { id: 'kNIInK_Le8I', seconds: 62, channel: 'NASM' },
+  // Added 2026-12-02 with the Dexie v10 exercises.
+  'Decline Bench Press': { id: 'IqXtJnai1ik', channel: 'Generation Iron' },
+  'Machine Chest Press': { id: 'n1Dyy3De1Rc', channel: 'Travis Tarrant' },
+  'Pec Deck': { id: '-DZXcuPi4vk', channel: 'Live Lean TV' },
+  'Kettlebell Squat': { id: '3h1A9GfB07w', channel: 'Bodybuilding.com' },
+  'Good Morning': { id: 'nWyx81AfTos', seconds: 15, channel: 'PureGym' },
+  'Seated Calf Raise': { id: 'QCfQyNXEzS8', channel: 'MuscleWiki' },
+  'Push Press': { id: 'HKx22sWywxc', channel: 'PureGym' },
+  'Machine Shoulder Press': { id: 'yUPzAHvgx40', channel: 'Hammer Fitness' },
+  'Cable Curl': { id: '16aEi1a68E0', channel: "Men's Health" },
+  'Spider Curl': { id: '9Dd8iiEUs_Q', channel: 'PureGym' },
+  'Bench Dip': { id: '0326dy_-CzM', channel: 'LIVESTRONG' },
+  'Diamond Push-up': { id: 'K8bKxVcwjrk', seconds: 21, channel: 'PureGym' },
+  'Rack Pull': { id: 'WkfOa33J-QM', channel: 'Live Lean TV' },
+  'Chest-Supported Row': { id: 'f0bFCVXB8hc', channel: 'Travis Tarrant' },
 };
 
 export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;

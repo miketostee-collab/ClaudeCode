@@ -304,6 +304,35 @@ describe('upgrade from version 8', () => {
   });
 });
 
+describe('upgrade from version 9', () => {
+  it('adds the December exercises but not a built-in deleted earlier', async () => {
+    const name = `test-upgrade9-${n++}`;
+    const old = await makeOld(name, 9, {
+      exercises_u: 'id, name, dirty',
+      workouts_u: 'id, date, dirty',
+      entries_u: 'id, exerciseId, date, workoutId, [exerciseId+timestamp], dirty',
+      pendingDeletes: 'key',
+      meta: 'key',
+    });
+    const v9 = DEFAULT_EXERCISES.slice(0, DEFAULT_EXERCISES.indexOf('Decline Bench Press')).filter((x) => x !== 'Hack Squat');
+    await old.table('exercises_u').bulkAdd(v9.map((x) => ({ id: defaultExerciseId(x)!, name: x, updatedAt: 0, dirty: 0 })));
+    await old.table('exercises_u').add({ id: 'mine-gm', name: 'good mornings', updatedAt: 5, dirty: 0 });
+    await old.table('exercises_u').add({ id: 'mine-pd', name: 'Pec-Deck', updatedAt: 5, dirty: 0 });
+    old.close();
+
+    const up = new WorkoutDB(name);
+    await up.open();
+    const ex = await listExercises(up);
+    expect(ex.find((e) => e.name === 'Hack Squat')).toBeUndefined();
+    expect(ex.filter((e) => e.name.toLowerCase().includes('pec')).map((e) => e.id)).toEqual(['mine-pd']);
+    expect(ex.find((e) => e.name === 'Decline Bench Press')).toMatchObject({ id: 'default:decline-bench-press', updatedAt: 0, dirty: 0 });
+    expect(ex.find((e) => e.name === 'Kettlebell Squat')?.id).toBe('default:kettlebell-squat');
+    // "good mornings" isn't the same name as "Good Morning", so the built-in is added too.
+    expect(ex).toHaveLength(DEFAULT_EXERCISES.length - 1 - 1 + 2);
+    await up.delete();
+  });
+});
+
 describe('change tracking', () => {
   it('seeds built-in exercises with fixed ids and no pending changes', async () => {
     const ex = await listExercises(db);

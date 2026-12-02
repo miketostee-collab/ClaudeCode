@@ -106,6 +106,24 @@ const KETTLEBELL_EXERCISES = [
   'Kettlebell Windmill',
 ];
 
+/** Added in Dexie v10 (seeded into existing databases by that upgrade): two per focus area plus two asked for by name. */
+const DECEMBER_EXERCISES = [
+  'Decline Bench Press',
+  'Machine Chest Press',
+  'Pec Deck',
+  'Kettlebell Squat',
+  'Good Morning',
+  'Seated Calf Raise',
+  'Push Press',
+  'Machine Shoulder Press',
+  'Cable Curl',
+  'Spider Curl',
+  'Bench Dip',
+  'Diamond Push-up',
+  'Rack Pull',
+  'Chest-Supported Row',
+];
+
 export const DEFAULT_EXERCISES = [
   'Bench Press',
   'Squat',
@@ -159,6 +177,7 @@ export const DEFAULT_EXERCISES = [
   'Back Extension',
   'Inverted Row',
   ...KETTLEBELL_EXERCISES,
+  ...DECEMBER_EXERCISES,
 ];
 
 
@@ -345,7 +364,12 @@ export class WorkoutDB extends Dexie {
     // already made themselves under the same name (ignoring case, spaces and punctuation).
     this.version(7)
       .stores({})
-      .upgrade((tx) => addMissingDefaults(tx, DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n))));
+      .upgrade((tx) =>
+        addMissingDefaults(
+          tx,
+          DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n) && !DECEMBER_EXERCISES.includes(n)),
+        ),
+      );
     // v8: kettlebell exercises, added the same way (only these, so a built-in deleted since v7 stays deleted).
     this.version(8).stores({}).upgrade((tx) => addMissingDefaults(tx, KETTLEBELL_EXERCISES));
     // v9: workouts can be saved to repeat later. Every existing workout counts as saved.
@@ -358,6 +382,8 @@ export class WorkoutDB extends Dexie {
           .filter((w: Workout) => w.saved === undefined)
           .modify({ saved: true });
       });
+    // v10: 14 more built-in exercises, added the same way as v8 (only these).
+    this.version(10).stores({}).upgrade((tx) => addMissingDefaults(tx, DECEMBER_EXERCISES));
 
     // The app uses the new tables under their usual names.
     this.exercises = this.table('exercises_u');
