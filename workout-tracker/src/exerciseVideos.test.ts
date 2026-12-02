@@ -10,8 +10,10 @@ describe('exercise videos', () => {
     const ids = new Set<string>();
     for (const [name, v] of Object.entries(VIDEOS)) {
       expect(v.id, name).toMatch(/^[A-Za-z0-9_-]{11}$/);
-      expect(v.seconds, name).toBeGreaterThan(0);
-      expect(v.seconds, name).toBeLessThanOrEqual(180);
+      if (v.seconds !== undefined) {
+        expect(v.seconds, name).toBeGreaterThan(0);
+        expect(v.seconds, name).toBeLessThanOrEqual(180);
+      }
       expect(v.channel, name).toBeTruthy();
       ids.add(v.id);
     }
