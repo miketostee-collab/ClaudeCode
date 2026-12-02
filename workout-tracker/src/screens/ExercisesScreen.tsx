@@ -99,7 +99,7 @@ export default function ExercisesScreen({ exercises }: { exercises: Exercise[] }
 
 /**
  * One exercise's guide, photos, muscles and max sets. `browseOnly` hides Rename and Delete
- * (used when it is opened from the workout builder).
+ * (used when it is opened from the workout builder or from an exercise being logged).
  */
 export function ExerciseDetail({
   exercise,

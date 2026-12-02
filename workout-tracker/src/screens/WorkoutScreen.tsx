@@ -25,6 +25,7 @@ import { FOCUS_AREAS, shortlist, type FocusArea } from '../focusArea';
 import ExerciseChecklist from './ExerciseChecklist';
 import { ExerciseDetail } from './ExercisesScreen';
 import HistoryChart from './HistoryChart';
+import PlateCalculator from './PlateCalculator';
 import MaxSetEditor, { maxSetComplete, maxSetFrom, toMaxSet, type MaxSetInput } from './MaxSetEditor';
 
 interface Props {
@@ -379,6 +380,25 @@ function ActiveWorkout({
   const done = workout.exerciseIds.filter((id) => byExercise.has(id)).length;
   const firstOpen = workout.exerciseIds.find((id) => !byExercise.has(id)) ?? null;
   const [open, setOpen] = useState<string | null>(firstOpen);
+  // An exercise's guide or the weight calculator, opened while logging. The workout stays
+  // mounted underneath (only hidden), so half-typed weights and reps are still there on return.
+  const [aside, setAside] = useState<Aside | null>(null);
+  const scrollBack = useRef(0);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    window.scrollTo(0, aside ? 0 : scrollBack.current);
+  }, [aside]);
+  function openAside(a: Aside) {
+    scrollBack.current = window.scrollY;
+    setAside(a);
+  }
+  const backLabel = workout.date === localDate() ? "‹ Back to today's workout" : '‹ Back to your workout';
+  const asideExercise = aside?.kind === 'exercise' ? exercises.find((e) => e.id === aside.id) : undefined;
+  const showAside = aside?.kind === 'calc' || asideExercise !== undefined;
 
   async function remove() {
     if (!confirm(`Delete the workout for ${workout.date === localDate() ? 'today' : formatDate(workout.date)} and the ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'} logged in it?`)) return;
@@ -387,6 +407,9 @@ function ActiveWorkout({
 
   return (
     <>
+      {aside?.kind === 'calc' && <PlateCalculator onBack={() => setAside(null)} backLabel={backLabel} initialWeight={aside.weight} />}
+      {asideExercise && <ExerciseDetail exercise={asideExercise} onBack={() => setAside(null)} backLabel={backLabel} browseOnly />}
+      <div style={{ display: showAside ? 'none' : 'contents' }}>
       <section className="card workout-head">
         <div>
           <div className="card-kicker">{workout.date === localDate() ? `Today · ${formatDate(workout.date)}` : formatDate(workout.date)}</div>
@@ -427,6 +450,8 @@ function ActiveWorkout({
             const next = workout.exerciseIds.find((x) => x !== id && !byExercise.has(x));
             setOpen(next ?? null);
           }}
+          onInfo={() => openAside({ kind: 'exercise', id })}
+          onCalculator={(weight) => openAside({ kind: 'calc', weight })}
         />
       ))}
 
@@ -437,9 +462,12 @@ function ActiveWorkout({
       <button className="link danger-text center-link" onClick={remove}>
         {workout.date === localDate() ? "Delete today's workout" : 'Delete this workout'}
       </button>
+      </div>
     </>
   );
 }
+
+type Aside = { kind: 'exercise'; id: string } | { kind: 'calc'; weight?: string };
 
 /** Lets you swap today's workout for a repeat of a previous one, even after starting. */
 function RepeatInstead({ workout, logged, exercises }: { workout: Workout; logged: number; exercises: Exercise[] }) {
@@ -489,6 +517,8 @@ function WorkoutExerciseCard({
   open,
   onToggle,
   onSaved,
+  onInfo,
+  onCalculator,
 }: {
   index: number;
   workout: Workout;
@@ -499,6 +529,8 @@ function WorkoutExerciseCard({
   open: boolean;
   onToggle: () => void;
   onSaved: () => void;
+  onInfo: () => void;
+  onCalculator: (weight?: string) => void;
 }) {
   // What this exercise starts from: the repeated workout's max set, else the last time it was done.
   const last = useLiveQuery(async () => ({ e: await getStartingEntry(workout, exerciseId) }), [exerciseId, workout.id, workout.copiedFrom]);
@@ -528,6 +560,8 @@ function WorkoutExerciseCard({
           last={last.e}
           unit={unit}
           onSaved={onSaved}
+          onInfo={onInfo}
+          onCalculator={onCalculator}
         />
       )}
       {open && <ExerciseHistory exerciseId={exerciseId} day={workout.date} unit={unit} />}
@@ -553,6 +587,8 @@ function WorkoutEntryForm({
   last,
   unit,
   onSaved,
+  onInfo,
+  onCalculator,
 }: {
   workout: Workout;
   exerciseId: string;
@@ -560,6 +596,8 @@ function WorkoutEntryForm({
   last: Entry | undefined;
   unit: Unit;
   onSaved: () => void;
+  onInfo: () => void;
+  onCalculator: (weight?: string) => void;
 }) {
   // Editing keeps the entry's own unit; a new entry uses the current setting, pre-filled from last time.
   const formUnit = entry?.unit ?? unit;
@@ -579,6 +617,21 @@ function WorkoutEntryForm({
 
   return (
     <form className="stack wx-body" onSubmit={save}>
+      <div className="wx-links">
+        <button type="button" className="link" onClick={onInfo}>
+          <span className="info-dot" aria-hidden>i</span>
+          Exercise info
+        </button>
+        <button
+          type="button"
+          className="link"
+          // The calculator is in kg, so only a kg weight carries over.
+          onClick={() => onCalculator(formUnit === 'kg' && rows.weight.trim() !== '' ? rows.weight.trim() : undefined)}
+        >
+          <span className="plate-icon" aria-hidden />
+          Weight calculator
+        </button>
+      </div>
       <MaxSetEditor value={rows} onChange={setRows} unit={formUnit} />
       <input className="text-input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" aria-label="Notes" />
       {error && <div className="error" role="alert">{error}</div>}
