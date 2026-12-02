@@ -63,9 +63,20 @@ function stepFrom(text: string, dir: 1 | -1): number {
   return Math.min(MAX_TOTAL_KG, Math.max(BAR_KG, next));
 }
 
-/** Type a total weight and see the bar loaded with the plates for each side. */
-export default function PlateCalculator({ onBack }: { onBack: () => void }) {
-  const [text, setText] = usePref<string>('plateWeight', '60');
+/**
+ * Type a total weight and see the bar loaded with the plates for each side. Opened from Settings,
+ * and from an exercise being logged in a workout (`initialWeight` is the weight typed there).
+ */
+export default function PlateCalculator({
+  onBack,
+  backLabel = '‹ Settings',
+  initialWeight,
+}: {
+  onBack: () => void;
+  backLabel?: string;
+  initialWeight?: string;
+}) {
+  const [text, setText] = usePref<string>('plateWeight', '60', initialWeight);
   const load = plateLoad(text);
   const plates = load.kind === 'ok' ? load.plates : [];
 
@@ -105,7 +116,7 @@ export default function PlateCalculator({ onBack }: { onBack: () => void }) {
   return (
     <div className="stack">
       <button className="link back-link" onClick={onBack}>
-        ‹ Settings
+        {backLabel}
       </button>
       <h2 className="ex-title">Weight calculator</h2>
 

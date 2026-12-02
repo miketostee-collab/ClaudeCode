@@ -366,3 +366,10 @@ p { margin: 0; }
 .focus-pill b { margin-left: 2px; }
 .focus-pill.good { background: color-mix(in srgb, var(--accent) 18%, var(--card)); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .focus-pill.low { background: color-mix(in srgb, var(--danger) 12%, var(--card)); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
+
+/* Links on an exercise being logged in a workout: its guide and the weight calculator. */
+.wx-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.wx-links .link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 15px; }
+.wx-links .info-dot { width: 20px; height: 20px; font-size: 12px; }
+.plate-icon { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--accent); position: relative; }
+.plate-icon::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--accent); }

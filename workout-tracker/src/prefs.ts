@@ -19,8 +19,9 @@ function write(key: string, value: string) {
   }
 }
 
-export function usePref<T extends string>(key: string, fallback: T): [T, (v: T) => void] {
-  const [value, setValue] = useState<T>(() => (read(key) as T | null) ?? fallback);
+/** `initial`, when given, replaces the stored value as the component mounts. */
+export function usePref<T extends string>(key: string, fallback: T, initial?: T): [T, (v: T) => void] {
+  const [value, setValue] = useState<T>(() => initial ?? (read(key) as T | null) ?? fallback);
   useEffect(() => write(key, value), [key, value]);
   return [value, setValue];
 }
