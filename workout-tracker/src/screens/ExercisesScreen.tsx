@@ -260,7 +260,7 @@ function VideoPlayer({ exercise, editable }: { exercise: Exercise; editable: boo
   const [editing, setEditing] = useState(false);
   const note =
     link.kind === 'built-in'
-      ? [link.video.seconds && formatLength(link.video.seconds), link.video.channel].filter(Boolean).join(' · ')
+      ? `${formatLength(link.video.seconds)} · ${link.video.channel}`
       : link.kind === 'own'
         ? 'Your video link'
         : 'Searches YouTube';
