@@ -5,8 +5,8 @@ import { guideName } from './exerciseGuide';
 export interface ExerciseVideo {
   /** YouTube video id (the v= part of a watch link). */
   id: string;
-  /** Length, to show next to the button. */
-  seconds: number;
+  /** Length, to show next to the button (left out until it has been checked). */
+  seconds?: number;
   /** The YouTube channel that made it. */
   channel: string;
 }
@@ -101,6 +101,7 @@ export const VIDEOS: Record<string, ExerciseVideo> = {
   'Machine Shoulder Press': { id: 'yUPzAHvgx40', seconds: 99, channel: 'Hammer Fitness' },
   'Cable Curl': { id: 'C68nhss07U8', seconds: 70, channel: 'Athletic Insight' },
   'Spider Curl': { id: '9Dd8iiEUs_Q', seconds: 19, channel: 'PureGym' },
+  'Bicep Bent Barbell Curl': { id: 'SDFZBaJcTsU', channel: 'Travis Tarrant' },
   'Bench Dip': { id: '0326dy_-CzM', seconds: 107, channel: 'LIVESTRONG' },
   'Diamond Push-up': { id: 'K8bKxVcwjrk', seconds: 21, channel: 'PureGym' },
   'Rack Pull': { id: 'WkfOa33J-QM', seconds: 37, channel: 'Live Lean TV' },

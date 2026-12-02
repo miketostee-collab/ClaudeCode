@@ -124,6 +124,9 @@ const DECEMBER_EXERCISES = [
   'Chest-Supported Row',
 ];
 
+/** Added in Dexie v11 (seeded into existing databases by that upgrade): asked for by name. */
+const BENT_BAR_EXERCISES = ['Bicep Bent Barbell Curl'];
+
 export const DEFAULT_EXERCISES = [
   'Bench Press',
   'Squat',
@@ -178,6 +181,7 @@ export const DEFAULT_EXERCISES = [
   'Inverted Row',
   ...KETTLEBELL_EXERCISES,
   ...DECEMBER_EXERCISES,
+  ...BENT_BAR_EXERCISES,
 ];
 
 
@@ -367,7 +371,7 @@ export class WorkoutDB extends Dexie {
       .upgrade((tx) =>
         addMissingDefaults(
           tx,
-          DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n) && !DECEMBER_EXERCISES.includes(n)),
+          DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n) && !DECEMBER_EXERCISES.includes(n) && !BENT_BAR_EXERCISES.includes(n)),
         ),
       );
     // v8: kettlebell exercises, added the same way (only these, so a built-in deleted since v7 stays deleted).
@@ -384,6 +388,8 @@ export class WorkoutDB extends Dexie {
       });
     // v10: 14 more built-in exercises, added the same way as v8 (only these).
     this.version(10).stores({}).upgrade((tx) => addMissingDefaults(tx, DECEMBER_EXERCISES));
+    // v11: the bent (EZ) barbell curl, added the same way (only this one).
+    this.version(11).stores({}).upgrade((tx) => addMissingDefaults(tx, BENT_BAR_EXERCISES));
 
     // The app uses the new tables under their usual names.
     this.exercises = this.table('exercises_u');
