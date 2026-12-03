@@ -8,6 +8,7 @@ import ExercisesScreen from './screens/ExercisesScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import WorkoutScreen from './screens/WorkoutScreen';
 import HomeScreen from './screens/HomeScreen';
+import WorkoutTimer from './screens/WorkoutTimer';
 
 type Tab = 'home' | 'workout' | 'log' | 'history' | 'exercises' | 'settings';
 
@@ -33,6 +34,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1>{TABS.find((t) => t.id === tab)!.title}</h1>
+        {tab === 'workout' && <WorkoutTimer />}
       </header>
       <main className="content">
         {exercises === undefined ? (
