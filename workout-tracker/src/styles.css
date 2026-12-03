@@ -37,8 +37,31 @@ button, input, select { font: inherit; color: inherit; }
   position: sticky; top: 0; z-index: 2;
   padding: calc(env(safe-area-inset-top) + 12px) 16px 10px;
   background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.topbar h1 { margin: 0; font-size: 28px; font-weight: 700; }
+.topbar h1 { margin: 0; font-size: 28px; font-weight: 700; min-width: 0; }
+
+/* Workouts heading stopwatch (src/screens/WorkoutTimer.tsx). */
+.timer {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+  background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+  padding: 3px 3px 3px 12px;
+  margin: -4px 0; /* keeps the header the same height as on other tabs */
+}
+.timer-time {
+  font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
+  min-width: 3.4ch; text-align: right; color: var(--muted);
+}
+.timer-time.running { color: var(--text); }
+.timer-btn {
+  width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--input); color: var(--text);
+}
+.timer-btn svg { width: 15px; height: 15px; }
+.timer-btn.start { background: var(--accent); color: var(--accent-text); }
+.timer-btn.stop { background: var(--danger); color: #1d0610; }
+.timer-btn:disabled { opacity: 0.4; cursor: default; }
 
 .content {
   flex: 1;
