@@ -35,9 +35,9 @@ export default function HistoryChart({ entries, unit, embedded = false }: { entr
 
   const weights = pts.map((p) => p.weight);
   const reps = pts.map((p) => p.reps);
-  // Each axis starts just below its smallest value, so changes stand out.
+  // Weight starts just below its smallest value, so changes stand out; reps start at 0.
   const w = niceRange(Math.min(...weights), Math.max(...weights));
-  const r = alignedIntRange(Math.min(...reps), Math.max(...reps), w.ticks.length - 1);
+  const r = alignedIntRange(Math.max(...reps), w.ticks.length - 1);
   const plotW = width - M.left - M.right;
   const plotH = HEIGHT - M.top - M.bottom;
   const gw = plotW / pts.length;
@@ -103,7 +103,7 @@ export default function HistoryChart({ entries, unit, embedded = false }: { entr
           <line className="chart-axis" x1={M.left} x2={width - M.right} y1={base} y2={base} />
         </svg>
       </div>
-      {pts.length > 1 && <div className="muted small">Heaviest set each day, last {pts.length} days logged. Axes start near your lowest numbers{w.min > 0 || r.min > 0 ? ', not zero' : ''}. Tap a day for its numbers.</div>}
+      {pts.length > 1 && <div className="muted small">Heaviest set each day, last {pts.length} days logged. Weight starts near your lowest{w.min > 0 ? ', not zero' : ''}; reps start at zero. Tap a day for its numbers.</div>}
     </section>
   );
 }

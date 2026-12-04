@@ -39,9 +39,11 @@ describe('niceRange', () => {
 });
 
 describe('alignedIntRange', () => {
-  it('uses whole steps with the same number of intervals, below the smallest value', () => {
-    expect(alignedIntRange(7, 10, 4)).toEqual({ min: 6, max: 10, ticks: [6, 7, 8, 9, 10] });
-    expect(alignedIntRange(3, 12, 4)).toEqual({ min: 0, max: 12, ticks: [0, 3, 6, 9, 12] });
-    expect(alignedIntRange(5, 5, 1)).toEqual({ min: 4, max: 5, ticks: [4, 5] });
+  it('starts at 0 and uses whole steps with the same number of intervals', () => {
+    expect(alignedIntRange(10, 4)).toEqual({ min: 0, max: 12, ticks: [0, 3, 6, 9, 12] });
+    expect(alignedIntRange(12, 4)).toEqual({ min: 0, max: 12, ticks: [0, 3, 6, 9, 12] });
+    expect(alignedIntRange(5, 1)).toEqual({ min: 0, max: 5, ticks: [0, 5] });
+    expect(alignedIntRange(3, 4)).toEqual({ min: 0, max: 4, ticks: [0, 1, 2, 3, 4] });
+    expect(alignedIntRange(0, 4)).toEqual({ min: 0, max: 4, ticks: [0, 1, 2, 3, 4] });
   });
 });
