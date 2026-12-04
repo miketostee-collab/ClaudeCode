@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_EXERCISES, defaultExerciseId } from './db';
 import { EXTRA_GUIDES } from './exerciseGuide';
-import { FOCUS_AREAS, focusAreasFor, shortlist } from './focusArea';
+import { FOCUS_AREAS, focusAreasFor, focusName, shortlist } from './focusArea';
 
 const builtIn = (name: string) => ({ id: defaultExerciseId(name)!, name });
 
@@ -47,5 +47,19 @@ describe('focus areas', () => {
     const { matches, others } = shortlist(list, 'Legs');
     expect(matches.map((e) => e.name)).toEqual(['Squat', 'Leg Press']);
     expect(others.map((e) => e.name)).toEqual(['Bench Press', 'Bicep Curl']);
+  });
+
+  it('shortlists the union of several focus areas, keeping order', () => {
+    const list = ['Squat', 'Bench Press', 'Leg Press', 'Bicep Curl', 'Barbell Row'].map(builtIn);
+    const { matches, others } = shortlist(list, ['Legs', 'Biceps']);
+    expect(matches.map((e) => e.name)).toEqual(['Squat', 'Leg Press', 'Bicep Curl']);
+    expect(others.map((e) => e.name)).toEqual(['Bench Press', 'Barbell Row']);
+    expect(shortlist(list, []).matches).toEqual([]);
+  });
+
+  it('names a multi-area workout in picker order', () => {
+    expect(focusName(['Triceps', 'Chest'])).toBe('Chest + Triceps');
+    expect(focusName(['Back'])).toBe('Back');
+    expect(focusName([])).toBe('');
   });
 });
