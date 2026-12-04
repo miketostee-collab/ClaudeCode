@@ -72,8 +72,9 @@ export function fmtNum(n: number): string {
 
 /** Short one-line summary, e.g. "3 × 8 @ 80 kg" or "80×10, 85×8, 90×6 kg". */
 /** "100 kg × 5" */
-export function formatMaxSet(e: { weight: number; reps: number; unit: Unit }): string {
-  return `${fmtNum(e.weight)} ${e.unit} × ${e.reps}`;
+export function formatMaxSet(e: { weight: number; reps: number; unit: Unit }, seconds = false): string {
+  // An isometric hold logs its time in seconds where other exercises log reps.
+  return `${fmtNum(e.weight)} ${e.unit} × ${e.reps}${seconds ? ' s' : ''}`;
 }
 
 /** "just now", "5 min ago", "3 h ago", or a date. */

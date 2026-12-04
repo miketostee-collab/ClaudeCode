@@ -21,7 +21,7 @@ import {
   type Workout,
 } from '../db';
 import { formatDate, formatMaxSet, relativeDay, usePref } from '../prefs';
-import { FOCUS_AREAS, focusName, shortlist, type FocusArea } from '../focusArea';
+import { BUILDER_FOCUSES, ISOMETRIC, focusName, isIsometric, shortlist, type BuilderFocus } from '../focusArea';
 import ExerciseChecklist from './ExerciseChecklist';
 import { ExerciseDetail } from './ExercisesScreen';
 import HistoryChart from './HistoryChart';
@@ -134,14 +134,14 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState('');
   // Any number of focus areas; the shortlist is every exercise that trains one of them.
-  const [focus, setFocus] = useState<FocusArea[]>([]);
+  const [focus, setFocus] = useState<BuilderFocus[]>([]);
   const [showOthers, setShowOthers] = useState(false);
   const focused = focus.length > 0;
   const { matches, others } = focused ? shortlist(exercises, focus) : { matches: [], others: exercises };
   const otherPicked = others.filter((e) => selected.includes(e.id)).length;
   const focusLabel = focusName(focus);
 
-  function toggleFocus(f: FocusArea) {
+  function toggleFocus(f: BuilderFocus) {
     const next = focus.includes(f) ? focus.filter((a) => a !== f) : [...focus, f];
     // Name the workout after its focus unless you've typed your own name.
     if (!name.trim() || name === focusLabel) setName(focusName(next));
@@ -228,11 +228,11 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
           Focus areas <span className="muted small">· pick one or more</span>
         </span>
         <div className="focus-grid" role="group" aria-labelledby="focus-label">
-          {FOCUS_AREAS.map((f) => (
+          {BUILDER_FOCUSES.map((f) => (
             <button
               key={f}
               aria-pressed={focus.includes(f)}
-              className={focus.includes(f) ? 'focus-option on' : 'focus-option'}
+              className={['focus-option', f === ISOMETRIC && 'focus-iso', focus.includes(f) && 'on'].filter(Boolean).join(' ')}
               onClick={() => toggleFocus(f)}
             >
               {f}
@@ -254,12 +254,13 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
               onChange={setSelected}
               search={false}
               label={`${focusLabel} exercises`}
+              tagIsometric={!(focus.length === 1 && focus[0] === ISOMETRIC)}
               empty={`No ${focusLabel.toLowerCase()} exercises yet. Add one on the Exercises tab, or pick from other muscle groups below.`}
               onInfo={openExercise}
             />
           </>
         ) : (
-          <p className="muted small">Pick one or more focus areas to see a shortlist of exercises for them.</p>
+          <p className="muted small">Pick one or more focus areas, or Isometric for static holds, to see a shortlist of exercises for them.</p>
         )}
         <button className="link repeat-toggle" onClick={() => setShowOthers(!showOthers)} aria-expanded={showOthers}>
           {focused ? '+ Add exercises from other muscle groups' : 'Or pick from all exercises'}
@@ -537,6 +538,7 @@ function WorkoutExerciseCard({
   onInfo: () => void;
   onCalculator: (weight?: string) => void;
 }) {
+  const iso = isIsometric({ id: exerciseId, name });
   // What this exercise starts from: the repeated workout's max set, else the last time it was done.
   const last = useLiveQuery(async () => ({ e: await getStartingEntry(workout, exerciseId) }), [exerciseId, workout.id, workout.copiedFrom]);
 
@@ -548,9 +550,9 @@ function WorkoutExerciseCard({
           <strong>{name}</strong>
           <span className="muted small">
             {entry
-              ? formatMaxSet(entry)
+              ? formatMaxSet(entry, iso)
               : last?.e
-                ? `Last: ${formatMaxSet(last.e)} · ${relativeDay(last.e.date, workout.date)}`
+                ? `Last: ${formatMaxSet(last.e, iso)} · ${relativeDay(last.e.date, workout.date)}`
                 : 'No history yet'}
           </span>
         </span>
@@ -564,6 +566,7 @@ function WorkoutExerciseCard({
           entry={entry}
           last={last.e}
           unit={unit}
+          isometric={iso}
           onSaved={onSaved}
           onInfo={onInfo}
           onCalculator={onCalculator}
@@ -591,6 +594,7 @@ function WorkoutEntryForm({
   entry,
   last,
   unit,
+  isometric,
   onSaved,
   onInfo,
   onCalculator,
@@ -600,6 +604,7 @@ function WorkoutEntryForm({
   entry: Entry | undefined;
   last: Entry | undefined;
   unit: Unit;
+  isometric: boolean;
   onSaved: () => void;
   onInfo: () => void;
   onCalculator: (weight?: string) => void;
@@ -637,7 +642,7 @@ function WorkoutEntryForm({
           Weight calculator
         </button>
       </div>
-      <MaxSetEditor value={rows} onChange={setRows} unit={formUnit} />
+      <MaxSetEditor value={rows} onChange={setRows} unit={formUnit} seconds={isometric} />
       <input className="text-input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" aria-label="Notes" />
       {error && <div className="error" role="alert">{error}</div>}
       <button className="primary" type="submit" disabled={!maxSetComplete(rows)}>

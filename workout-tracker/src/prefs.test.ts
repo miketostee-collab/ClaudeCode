@@ -16,6 +16,7 @@ describe('helpers', () => {
 
   it('formats a max set', () => {
     expect(formatMaxSet({ weight: 92.5, reps: 5, unit: 'kg' })).toBe('92.5 kg × 5');
+    expect(formatMaxSet({ weight: 0, reps: 45, unit: 'kg' }, true)).toBe('0 kg × 45 s');
   });
 
   it('formats numbers without trailing zeros', () => {

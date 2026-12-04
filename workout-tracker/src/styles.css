@@ -238,6 +238,11 @@ p { margin: 0; }
 .focus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .focus-option { min-height: 46px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: inherit; font-weight: 600; font-size: 14px; padding: 0 2px; }
 .focus-option.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.focus-option.focus-iso { grid-column: 1 / -1; min-height: 40px; }
+
+/* Isometric (static hold) tag on exercise rows and pages */
+.iso-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 11px; font-weight: 600; line-height: 16px; vertical-align: 2px; white-space: nowrap; }
+p > .iso-tag:first-child { margin-left: 0; margin-right: 4px; }
 
 .sticky-action { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 64px); background: var(--card); padding-top: 8px; z-index: 1; }
 .full { width: 100%; }

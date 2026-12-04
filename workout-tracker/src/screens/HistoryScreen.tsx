@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { deleteEntry, listEntries, localDate, updateEntry, type Entry, type Exercise, type Unit } from '../db';
 import { formatDate, formatMaxSet, relativeDay, entryTime } from '../prefs';
 import ExercisePicker from './ExercisePicker';
+import { isIsometric } from '../focusArea';
 import HistoryChart from './HistoryChart';
 import MaxSetEditor, { maxSetComplete, maxSetFrom, toMaxSet } from './MaxSetEditor';
 
@@ -18,6 +19,7 @@ export default function HistoryScreen({ exercises, selected, onSelect, unit }: P
   const entries = useLiveQuery(() => (exId == null ? [] : listEntries(exId)), [exId]);
   const [editing, setEditing] = useState<string | null>(null);
   const today = localDate();
+  const iso = !!selected && isIsometric(selected);
 
   // Group by day, keeping newest-first order.
   const groups: { date: string; items: Entry[] }[] = [];
@@ -39,11 +41,11 @@ export default function HistoryScreen({ exercises, selected, onSelect, unit }: P
           <ul className="plain-list">
             {g.items.map((e) =>
               editing === e.id ? (
-                <EditRow key={e.id} entry={e} onDone={() => setEditing(null)} />
+                <EditRow key={e.id} entry={e} seconds={iso} onDone={() => setEditing(null)} />
               ) : (
                 <li key={e.id} className="list-row">
                   <button className="row-main" onClick={() => setEditing(e.id)} aria-label="Edit entry">
-                    <strong>{formatMaxSet(e)}</strong>
+                    <strong>{formatMaxSet(e, iso)}</strong>
                     {e.notes && <div className="muted small">{e.notes}</div>}
                   </button>
                   <span className="muted small">
@@ -59,7 +61,7 @@ export default function HistoryScreen({ exercises, selected, onSelect, unit }: P
   );
 }
 
-function EditRow({ entry, onDone }: { entry: Entry; onDone: () => void }) {
+function EditRow({ entry, seconds, onDone }: { entry: Entry; seconds: boolean; onDone: () => void }) {
   const [rows, setRows] = useState(() => maxSetFrom(entry, entry.unit));
   const [notes, setNotes] = useState(entry.notes ?? '');
   const [date, setDate] = useState(entry.date);
@@ -82,7 +84,7 @@ function EditRow({ entry, onDone }: { entry: Entry; onDone: () => void }) {
 
   return (
     <li className="edit-row stack">
-      <MaxSetEditor value={rows} onChange={setRows} unit={entry.unit} />
+      <MaxSetEditor value={rows} onChange={setRows} unit={entry.unit} seconds={seconds} />
       {entry.workoutId ? (
         <p className="muted small">Logged in the workout on {formatDate(entry.date)}. To change its day, edit that workout.</p>
       ) : (

@@ -371,6 +371,33 @@ describe('upgrade from version 10', () => {
   });
 });
 
+describe('upgrade from version 11', () => {
+  it('adds the isometric holds but not a built-in deleted earlier, skipping one the person already made', async () => {
+    const name = `test-upgrade11-${n++}`;
+    const old = await makeOld(name, 11, {
+      exercises_u: 'id, name, dirty',
+      workouts_u: 'id, date, dirty',
+      entries_u: 'id, exerciseId, date, workoutId, [exerciseId+timestamp], dirty',
+      pendingDeletes: 'key',
+      meta: 'key',
+    });
+    const v11 = DEFAULT_EXERCISES.slice(0, DEFAULT_EXERCISES.indexOf('Plank')).filter((x) => x !== 'Spider Curl');
+    await old.table('exercises_u').bulkAdd(v11.map((x) => ({ id: defaultExerciseId(x)!, name: x, updatedAt: 0, dirty: 0 })));
+    await old.table('exercises_u').add({ id: 'mine-plank', name: 'plank', updatedAt: 5, dirty: 0 });
+    old.close();
+
+    const up = new WorkoutDB(name);
+    await up.open();
+    const ex = await listExercises(up);
+    expect(ex.find((e) => e.name === 'Spider Curl')).toBeUndefined();
+    expect(ex.filter((e) => exerciseNameKey(e.name) === 'plank').map((e) => e.id)).toEqual(['mine-plank']);
+    expect(ex.find((e) => e.name === 'Wall Sit')).toMatchObject({ id: 'default:wall-sit', updatedAt: 0, dirty: 0 });
+    expect(ex.find((e) => e.name === 'Push-up Hold')?.id).toBe('default:push-up-hold');
+    expect(ex).toHaveLength(DEFAULT_EXERCISES.length - 1);
+    await up.delete();
+  });
+});
+
 describe('change tracking', () => {
   it('seeds built-in exercises with fixed ids and no pending changes', async () => {
     const ex = await listExercises(db);

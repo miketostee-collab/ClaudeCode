@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Exercise } from '../db';
+import { isIsometric } from '../focusArea';
 
 interface Props {
   exercises: Exercise[];
@@ -14,10 +15,12 @@ interface Props {
   empty?: string;
   /** If set, each row gets an info button that opens that exercise's guide. */
   onInfo?: (id: string) => void;
+  /** Tag isometric holds (default true; off for a list that is all holds). */
+  tagIsometric?: boolean;
 }
 
 /** Searchable multi-select. Ticking an exercise appends it, so the numbers show workout order. */
-export default function ExerciseChecklist({ exercises, selected, onChange, search = true, label = 'Exercises', empty, onInfo }: Props) {
+export default function ExerciseChecklist({ exercises, selected, onChange, search = true, label = 'Exercises', empty, onInfo, tagIsometric = true }: Props) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const shown = q ? exercises.filter((e) => e.name.toLowerCase().includes(q)) : exercises;
@@ -45,7 +48,10 @@ export default function ExerciseChecklist({ exercises, selected, onChange, searc
               <label className={pos >= 0 ? 'check-row on' : 'check-row'}>
                 <input type="checkbox" checked={pos >= 0} onChange={() => toggle(ex.id)} />
                 <span className="check-badge" aria-hidden>{pos >= 0 ? pos + 1 : ''}</span>
-                <span>{ex.name}</span>
+                <span>
+                  {ex.name}
+                  {tagIsometric && isIsometric(ex) && <span className="iso-tag">Isometric</span>}
+                </span>
               </label>
               {onInfo && (
                 <button type="button" className="check-info" onClick={() => onInfo(ex.id)} aria-label={`About ${ex.name}`}>

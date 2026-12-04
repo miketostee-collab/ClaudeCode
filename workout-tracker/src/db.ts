@@ -127,6 +127,20 @@ const DECEMBER_EXERCISES = [
 /** Added in Dexie v11 (seeded into existing databases by that upgrade): asked for by name. */
 const BENT_BAR_EXERCISES = ['Bicep Bent Barbell Curl'];
 
+/** Added in Dexie v12 (seeded into existing databases by that upgrade): static holds, tagged Isometric by their guides. */
+const ISOMETRIC_EXERCISES = [
+  'Plank',
+  'Side Plank',
+  'Wall Sit',
+  'Glute Bridge Hold',
+  'Split Squat Hold',
+  'Dead Hang',
+  'Superman Hold',
+  'Bicep Curl Hold',
+  'Lateral Raise Hold',
+  'Push-up Hold',
+];
+
 export const DEFAULT_EXERCISES = [
   'Bench Press',
   'Squat',
@@ -182,6 +196,7 @@ export const DEFAULT_EXERCISES = [
   ...KETTLEBELL_EXERCISES,
   ...DECEMBER_EXERCISES,
   ...BENT_BAR_EXERCISES,
+  ...ISOMETRIC_EXERCISES,
 ];
 
 
@@ -371,7 +386,7 @@ export class WorkoutDB extends Dexie {
       .upgrade((tx) =>
         addMissingDefaults(
           tx,
-          DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n) && !DECEMBER_EXERCISES.includes(n) && !BENT_BAR_EXERCISES.includes(n)),
+          DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n) && !DECEMBER_EXERCISES.includes(n) && !BENT_BAR_EXERCISES.includes(n) && !ISOMETRIC_EXERCISES.includes(n)),
         ),
       );
     // v8: kettlebell exercises, added the same way (only these, so a built-in deleted since v7 stays deleted).
@@ -390,6 +405,8 @@ export class WorkoutDB extends Dexie {
     this.version(10).stores({}).upgrade((tx) => addMissingDefaults(tx, DECEMBER_EXERCISES));
     // v11: the bent (EZ) barbell curl, added the same way (only this one).
     this.version(11).stores({}).upgrade((tx) => addMissingDefaults(tx, BENT_BAR_EXERCISES));
+    // v12: 10 isometric holds, added the same way (only these).
+    this.version(12).stores({}).upgrade((tx) => addMissingDefaults(tx, ISOMETRIC_EXERCISES));
 
     // The app uses the new tables under their usual names.
     this.exercises = this.table('exercises_u');
