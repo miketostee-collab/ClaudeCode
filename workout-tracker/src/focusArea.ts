@@ -61,10 +61,10 @@ export function focusAreasFor(exercise: Pick<Exercise, 'id' | 'name'>): FocusAre
   return rule ? [rule[1]] : [];
 }
 
-/** The category tag for static holds (plank, wall sit…), shown and filterable next to the focus areas. */
+/** The category tag for static holds (plank, wall sit…), offered and filterable next to the focus areas. */
 export const ISOMETRIC = 'Isometric';
 
-/** What the workout builder can shortlist by: a focus area, or all the isometric holds. */
+/** What the workout builder can shortlist by: the focus areas, plus all the isometric holds. */
 export const BUILDER_FOCUSES = [...FOCUS_AREAS, ISOMETRIC] as const;
 export type BuilderFocus = (typeof BUILDER_FOCUSES)[number];
 
@@ -78,11 +78,28 @@ export function isIsometric(exercise: Pick<Exercise, 'id' | 'name'>): boolean {
   return ISOMETRIC_NAME.test(exercise.name.toLowerCase());
 }
 
-/** Splits exercises into the shortlist for a focus area (or Isometric) and the rest, keeping their order. */
-export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(exercises: E[], focus: BuilderFocus): { matches: E[]; others: E[] } {
+/**
+ * Splits exercises into the shortlist for one or more focus areas, or Isometric (an exercise
+ * matches if it trains any of the areas, or is a hold when Isometric is picked), and the rest,
+ * keeping their order.
+ */
+export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(
+  exercises: E[],
+  focus: BuilderFocus | readonly BuilderFocus[],
+): { matches: E[]; others: E[] } {
+  const picked: readonly BuilderFocus[] = typeof focus === 'string' ? [focus] : focus;
+  const holds = picked.includes(ISOMETRIC);
   const matches: E[] = [];
   const others: E[] = [];
-  const test = focus === ISOMETRIC ? isIsometric : (e: E) => focusAreasFor(e).includes(focus);
-  for (const e of exercises) (test(e) ? matches : others).push(e);
+  for (const e of exercises) {
+    const trains = focusAreasFor(e);
+    const hit = (holds && isIsometric(e)) || picked.some((a) => a !== ISOMETRIC && trains.includes(a));
+    (hit ? matches : others).push(e);
+  }
   return { matches, others };
+}
+
+/** Selected focus areas in the picker's order, joined for a workout name, e.g. "Chest + Triceps". */
+export function focusName(areas: readonly BuilderFocus[]): string {
+  return BUILDER_FOCUSES.filter((a) => areas.includes(a)).join(' + ');
 }

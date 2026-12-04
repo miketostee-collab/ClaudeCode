@@ -220,7 +220,7 @@ function NextWeek({ insights: i, onStartWorkout }: { insights: Insights; onStart
           </span>
         ))}
       </div>
-      <p className="muted small">Days each area was trained in the last 2 weeks. Pick the focus area when you build a workout.</p>
+      <p className="muted small">Days each area was trained in the last 2 weeks. Pick focus areas when you build a workout.</p>
       <button className="primary" onClick={onStartWorkout}>Plan a workout</button>
     </section>
   );

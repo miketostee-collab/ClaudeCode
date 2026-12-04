@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_EXERCISES, defaultExerciseId } from './db';
 import { EXTRA_GUIDES } from './exerciseGuide';
-import { FOCUS_AREAS, focusAreasFor, isIsometric, shortlist } from './focusArea';
+import { FOCUS_AREAS, focusAreasFor, focusName, isIsometric, shortlist } from './focusArea';
 
 const builtIn = (name: string) => ({ id: defaultExerciseId(name)!, name });
 
@@ -53,6 +53,20 @@ describe('focus areas', () => {
     expect(others.map((e) => e.name)).toEqual(['Bench Press', 'Bicep Curl']);
   });
 
+  it('shortlists the union of several focus areas, keeping order', () => {
+    const list = ['Squat', 'Bench Press', 'Leg Press', 'Bicep Curl', 'Barbell Row'].map(builtIn);
+    const { matches, others } = shortlist(list, ['Legs', 'Biceps']);
+    expect(matches.map((e) => e.name)).toEqual(['Squat', 'Leg Press', 'Bicep Curl']);
+    expect(others.map((e) => e.name)).toEqual(['Bench Press', 'Barbell Row']);
+    expect(shortlist(list, []).matches).toEqual([]);
+  });
+
+  it('names a multi-area workout in picker order', () => {
+    expect(focusName(['Triceps', 'Chest'])).toBe('Chest + Triceps');
+    expect(focusName(['Back'])).toBe('Back');
+    expect(focusName([])).toBe('');
+  });
+
   it('tags the ten isometric holds, and only them, among the built-ins', () => {
     const iso = DEFAULT_EXERCISES.filter((n) => isIsometric(builtIn(n)));
     expect(iso).toEqual([
@@ -80,6 +94,9 @@ describe('focus areas', () => {
     const { matches, others } = shortlist(list, 'Isometric');
     expect(matches.map((e) => e.name)).toEqual(['Wall Sit', 'Hollow body hold', 'Plank']);
     expect(others.map((e) => e.name)).toEqual(['Squat', 'Cable crunch']);
+    // Combined with an area it's the union, and the name lists Isometric last.
+    expect(shortlist(list, ['Isometric', 'Legs']).matches.map((e) => e.name)).toEqual(['Squat', 'Wall Sit', 'Hollow body hold', 'Plank']);
+    expect(focusName(['Isometric', 'Legs'])).toBe('Legs + Isometric');
     expect(isIsometric({ id: 'x', name: 'Isometric neck press' })).toBe(true);
     expect(isIsometric({ id: 'x', name: 'L-sit' })).toBe(true);
     expect(isIsometric({ id: 'x', name: 'Holdsworth row' })).toBe(false);

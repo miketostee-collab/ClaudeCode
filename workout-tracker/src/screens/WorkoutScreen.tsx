@@ -21,7 +21,7 @@ import {
   type Workout,
 } from '../db';
 import { formatDate, formatMaxSet, relativeDay, usePref } from '../prefs';
-import { BUILDER_FOCUSES, ISOMETRIC, isIsometric, shortlist, type BuilderFocus } from '../focusArea';
+import { BUILDER_FOCUSES, ISOMETRIC, focusName, isIsometric, shortlist, type BuilderFocus } from '../focusArea';
 import ExerciseChecklist from './ExerciseChecklist';
 import { ExerciseDetail } from './ExercisesScreen';
 import HistoryChart from './HistoryChart';
@@ -133,15 +133,19 @@ function DayWorkout({ day, exercises, unit, onMoved }: Props & { day: string; on
 function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState('');
-  const [focus, setFocus] = useState<BuilderFocus | null>(null);
+  // Any number of focus areas; the shortlist is every exercise that trains one of them.
+  const [focus, setFocus] = useState<BuilderFocus[]>([]);
   const [showOthers, setShowOthers] = useState(false);
-  const { matches, others } = focus ? shortlist(exercises, focus) : { matches: [], others: exercises };
+  const focused = focus.length > 0;
+  const { matches, others } = focused ? shortlist(exercises, focus) : { matches: [], others: exercises };
   const otherPicked = others.filter((e) => selected.includes(e.id)).length;
+  const focusLabel = focusName(focus);
 
-  function pickFocus(f: BuilderFocus) {
+  function toggleFocus(f: BuilderFocus) {
+    const next = focus.includes(f) ? focus.filter((a) => a !== f) : [...focus, f];
     // Name the workout after its focus unless you've typed your own name.
-    if (!name.trim() || name === focus) setName(f);
-    setFocus(f);
+    if (!name.trim() || name === focusLabel) setName(focusName(next));
+    setFocus(next);
   }
   const [error, setError] = useState<string | null>(null);
   const [save, setSave] = useState(true);
@@ -220,15 +224,16 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
       {showing === 'build' && (
       <section className="card stack">
         <div className="card-kicker">{isToday ? `Start today's workout · ${formatDate(day)}` : `Add a workout for ${formatDate(day)}`}</div>
-        <span className="label" id="focus-label">Focus area</span>
-        <div className="focus-grid" role="radiogroup" aria-labelledby="focus-label">
+        <span className="label" id="focus-label">
+          Focus areas <span className="muted small">· pick one or more</span>
+        </span>
+        <div className="focus-grid" role="group" aria-labelledby="focus-label">
           {BUILDER_FOCUSES.map((f) => (
             <button
               key={f}
-              role="radio"
-              aria-checked={focus === f}
-              className={['focus-option', f === ISOMETRIC && 'focus-iso', focus === f && 'on'].filter(Boolean).join(' ')}
-              onClick={() => pickFocus(f)}
+              aria-pressed={focus.includes(f)}
+              className={['focus-option', f === ISOMETRIC && 'focus-iso', focus.includes(f) && 'on'].filter(Boolean).join(' ')}
+              onClick={() => toggleFocus(f)}
             >
               {f}
             </button>
@@ -238,31 +243,31 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
           <span className="label">Name (optional)</span>
           <input className="text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Push day" />
         </label>
-        {focus ? (
+        {focused ? (
           <>
             <span className="label">
-              {focus} exercises · {isToday ? "pick today's" : 'pick the ones you did'}
+              {focusLabel} exercises · {isToday ? "pick today's" : 'pick the ones you did'}
             </span>
             <ExerciseChecklist
               exercises={matches}
               selected={selected}
               onChange={setSelected}
               search={false}
-              label={`${focus} exercises`}
-              tagIsometric={focus !== ISOMETRIC}
-              empty={`No ${focus.toLowerCase()} exercises yet. Add one on the Exercises tab, or pick from the others below.`}
+              label={`${focusLabel} exercises`}
+              tagIsometric={!(focus.length === 1 && focus[0] === ISOMETRIC)}
+              empty={`No ${focusLabel.toLowerCase()} exercises yet. Add one on the Exercises tab, or pick from other muscle groups below.`}
               onInfo={openExercise}
             />
           </>
         ) : (
-          <p className="muted small">Pick a focus area, or Isometric for static holds, to see a shortlist of exercises for it.</p>
+          <p className="muted small">Pick one or more focus areas, or Isometric for static holds, to see a shortlist of exercises for them.</p>
         )}
         <button className="link repeat-toggle" onClick={() => setShowOthers(!showOthers)} aria-expanded={showOthers}>
-          {focus ? (focus === ISOMETRIC ? '+ Add other exercises' : '+ Add exercises from other muscle groups') : 'Or pick from all exercises'}
+          {focused ? '+ Add exercises from other muscle groups' : 'Or pick from all exercises'}
           {otherPicked > 0 ? ` (${otherPicked} picked)` : ''} {showOthers ? '▴' : '▾'}
         </button>
         {showOthers && (
-          <ExerciseChecklist exercises={others} selected={selected} onChange={setSelected} label={focus ? 'Other exercises' : 'Exercises'} onInfo={openExercise} />
+          <ExerciseChecklist exercises={others} selected={selected} onChange={setSelected} label={focused ? 'Other exercises' : 'Exercises'} onInfo={openExercise} />
         )}
         <ul className="plain-list check-list" aria-label="Save">
           <li>
