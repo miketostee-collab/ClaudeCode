@@ -254,7 +254,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
               onChange={setSelected}
               search={false}
               label={`${focusLabel} exercises`}
-              hideTag={focus.length === 1 ? focus[0] : undefined}
+              sections
               empty={`No ${focusLabel.toLowerCase()} exercises yet. Add one on the Exercises tab, or pick from other muscle groups below.`}
               onInfo={openExercise}
             />
@@ -267,7 +267,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
           {otherPicked > 0 ? ` (${otherPicked} picked)` : ''} {showOthers ? '▴' : '▾'}
         </button>
         {showOthers && (
-          <ExerciseChecklist exercises={others} selected={selected} onChange={setSelected} label={focused ? 'Other exercises' : 'Exercises'} onInfo={openExercise} />
+          <ExerciseChecklist exercises={others} selected={selected} onChange={setSelected} label={focused ? 'Other exercises' : 'Exercises'} onInfo={openExercise} sections />
         )}
         <ul className="plain-list check-list" aria-label="Save">
           <li>
@@ -727,7 +727,7 @@ function EditWorkout({
         </>
       )}
       <span className="label">Exercises</span>
-      <ExerciseChecklist exercises={exercises} selected={selected} onChange={setSelected} />
+      <ExerciseChecklist exercises={exercises} selected={selected} onChange={setSelected} sections />
       {error && <div className="error" role="alert">{error}</div>}
       <div className="row sticky-action">
         <button className="secondary" onClick={() => onDone()}>

@@ -240,6 +240,12 @@ p { margin: 0; }
 .focus-option.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .focus-option.focus-extra { grid-column: span 3; min-height: 40px; }
 
+/* Weight / Isometric / Stretch sections in the workout builder's lists */
+.check-section { display: grid; gap: 6px; }
+.check-section + .check-section { margin-top: 8px; }
+.check-section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.check-section-title .muted { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
 /* Isometric (static hold) and Stretch tags on exercise rows and pages */
 .iso-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 11px; font-weight: 600; line-height: 16px; vertical-align: 2px; white-space: nowrap; }
 .stretch-tag { border-color: #4ade80; color: #4ade80; }

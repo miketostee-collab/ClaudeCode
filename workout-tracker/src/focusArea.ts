@@ -132,3 +132,17 @@ export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(
 export function focusName(areas: readonly BuilderFocus[]): string {
   return BUILDER_FOCUSES.filter((a) => areas.includes(a)).join(' + ');
 }
+
+/** The builder's three sections, in order: weight exercises, then isometric holds, then stretches. */
+export const KIND_SECTIONS = ['Weight exercises', 'Isometric exercises', 'Stretch exercises'] as const;
+export type KindSection = (typeof KIND_SECTIONS)[number];
+
+/** Splits exercises into the builder's sections (keeping their order), leaving out empty ones. */
+export function groupByKind<E extends Pick<Exercise, 'id' | 'name'>>(exercises: E[]): { section: KindSection; exercises: E[] }[] {
+  const groups = new Map<KindSection, E[]>(KIND_SECTIONS.map((k) => [k, []]));
+  for (const e of exercises) {
+    const tag = exerciseTag(e);
+    groups.get(tag === STRETCH ? 'Stretch exercises' : tag === ISOMETRIC ? 'Isometric exercises' : 'Weight exercises')!.push(e);
+  }
+  return KIND_SECTIONS.map((section) => ({ section, exercises: groups.get(section)! })).filter((g) => g.exercises.length > 0);
+}

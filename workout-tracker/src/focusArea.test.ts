@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_EXERCISES, defaultExerciseId } from './db';
 import { EXTRA_GUIDES } from './exerciseGuide';
-import { FOCUS_AREAS, exerciseTag, focusAreasFor, focusName, isIsometric, isStretch, isTimed, shortlist } from './focusArea';
+import { FOCUS_AREAS, exerciseTag, groupByKind, focusAreasFor, focusName, isIsometric, isStretch, isTimed, shortlist } from './focusArea';
 
 const builtIn = (name: string) => ({ id: defaultExerciseId(name)!, name });
 
@@ -124,5 +124,15 @@ describe('focus areas', () => {
     expect(isTimed(builtIn('Plank'))).toBe(true);
     expect(isTimed(builtIn('Squat'))).toBe(false);
     expect(exerciseTag(builtIn('Squat'))).toBeUndefined();
+  });
+
+  it('groups the builder list into weight, isometric and stretch sections, leaving out empty ones', () => {
+    const list = [builtIn('Wall Calf Stretch'), builtIn('Squat'), builtIn('Plank'), { id: 'c1', name: 'Neck stretch' }, builtIn('Bench Press')];
+    expect(groupByKind(list).map((g) => [g.section, g.exercises.map((e) => e.name)])).toEqual([
+      ['Weight exercises', ['Squat', 'Bench Press']],
+      ['Isometric exercises', ['Plank']],
+      ['Stretch exercises', ['Wall Calf Stretch', 'Neck stretch']],
+    ]);
+    expect(groupByKind([builtIn('Squat')]).map((g) => g.section)).toEqual(['Weight exercises']);
   });
 });
