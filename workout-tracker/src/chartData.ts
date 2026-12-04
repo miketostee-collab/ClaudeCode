@@ -49,18 +49,12 @@ export function niceRange(min: number, max: number, target = 4): Scale {
 }
 
 /**
- * A whole-number range with exactly `intervals` steps covering min..max, so a second
- * axis (reps) lines up with the first axis's gridlines. Starts below the smallest value.
+ * A whole-number range from 0 with exactly `intervals` steps reaching at least `max`, so a
+ * second axis (reps) starts at zero and lines up with the first axis's gridlines.
  */
-export function alignedIntRange(min: number, max: number, intervals: number): Scale {
-  for (let step = 1; ; step++) {
-    let lo = Math.floor(min / step) * step;
-    if (lo >= min) lo -= step;
-    lo = Math.max(0, lo);
-    if (lo + step * intervals >= max) {
-      return { min: lo, max: lo + step * intervals, ticks: Array.from({ length: intervals + 1 }, (_, i) => lo + i * step) };
-    }
-  }
+export function alignedIntRange(max: number, intervals: number): Scale {
+  const step = Math.max(1, Math.ceil(max / intervals));
+  return { min: 0, max: step * intervals, ticks: Array.from({ length: intervals + 1 }, (_, i) => i * step) };
 }
 
 /** "12 Nov" for an axis label. */
