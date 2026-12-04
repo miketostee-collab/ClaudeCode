@@ -61,10 +61,25 @@ export function focusAreasFor(exercise: Pick<Exercise, 'id' | 'name'>): FocusAre
   return rule ? [rule[1]] : [];
 }
 
-/** Splits exercises into the shortlist for a focus area and the rest, keeping their order. */
-export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(exercises: E[], focus: FocusArea): { matches: E[]; others: E[] } {
+/**
+ * Splits exercises into the shortlist for one or more focus areas (an exercise matches if it
+ * trains any of them) and the rest, keeping their order.
+ */
+export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(
+  exercises: E[],
+  focus: FocusArea | readonly FocusArea[],
+): { matches: E[]; others: E[] } {
+  const areas: readonly FocusArea[] = typeof focus === 'string' ? [focus] : focus;
   const matches: E[] = [];
   const others: E[] = [];
-  for (const e of exercises) (focusAreasFor(e).includes(focus) ? matches : others).push(e);
+  for (const e of exercises) {
+    const trains = focusAreasFor(e);
+    (areas.some((a) => trains.includes(a)) ? matches : others).push(e);
+  }
   return { matches, others };
+}
+
+/** Selected focus areas in the picker's order, joined for a workout name, e.g. "Chest + Triceps". */
+export function focusName(areas: readonly FocusArea[]): string {
+  return FOCUS_AREAS.filter((a) => areas.includes(a)).join(' + ');
 }
