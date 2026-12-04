@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_EXERCISES, defaultExerciseId } from './db';
 import { EXTRA_GUIDES } from './exerciseGuide';
-import { FOCUS_AREAS, focusAreasFor, focusName, isIsometric, shortlist } from './focusArea';
+import { FOCUS_AREAS, exerciseTag, focusAreasFor, focusName, isIsometric, isStretch, isTimed, shortlist } from './focusArea';
 
 const builtIn = (name: string) => ({ id: defaultExerciseId(name)!, name });
 
@@ -100,5 +100,29 @@ describe('focus areas', () => {
     expect(isIsometric({ id: 'x', name: 'Isometric neck press' })).toBe(true);
     expect(isIsometric({ id: 'x', name: 'L-sit' })).toBe(true);
     expect(isIsometric({ id: 'x', name: 'Holdsworth row' })).toBe(false);
+  });
+
+  it('tags the twenty stretches, and only them, among the built-ins, covering every focus area', () => {
+    const stretches = DEFAULT_EXERCISES.filter((n) => isStretch(builtIn(n)));
+    expect(stretches).toHaveLength(20);
+    expect(stretches.every((n) => exerciseTag(builtIn(n)) === 'Stretch' && !isIsometric(builtIn(n)))).toBe(true);
+    for (const area of FOCUS_AREAS) {
+      expect(stretches.filter((n) => focusAreasFor(builtIn(n)).includes(area)).length, area).toBeGreaterThanOrEqual(2);
+    }
+    // A stretch still sits in its muscle group.
+    expect(focusAreasFor(builtIn('Seated Hamstring Stretch'))).toEqual(['Legs']);
+    expect(focusAreasFor(builtIn('Overhead Triceps Stretch'))).toEqual(['Triceps']);
+    expect(focusAreasFor(builtIn("Child's Pose"))).toEqual(['Back']);
+  });
+
+  it('shortlists stretches, by guide or by name for custom exercises, and logs them in seconds', () => {
+    const list = [builtIn('Squat'), builtIn('Wall Calf Stretch'), { id: 'c1', name: 'Pigeon pose' }, builtIn('Plank'), { id: 'c2', name: 'Neck stretch' }];
+    expect(shortlist(list, 'Stretch').matches.map((e) => e.name)).toEqual(['Wall Calf Stretch', 'Pigeon pose', 'Neck stretch']);
+    expect(shortlist(list, ['Stretch', 'Isometric']).matches.map((e) => e.name)).toEqual(['Wall Calf Stretch', 'Pigeon pose', 'Plank', 'Neck stretch']);
+    expect(focusName(['Stretch', 'Isometric', 'Back'])).toBe('Back + Isometric + Stretch');
+    expect(isTimed(builtIn('Wall Calf Stretch'))).toBe(true);
+    expect(isTimed(builtIn('Plank'))).toBe(true);
+    expect(isTimed(builtIn('Squat'))).toBe(false);
+    expect(exerciseTag(builtIn('Squat'))).toBeUndefined();
   });
 });

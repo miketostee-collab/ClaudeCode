@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { addEntry, getLastEntry, listEntries, localDate, timestampForDay, type Exercise, type Unit } from '../db';
 import { fmtNum, formatDate, formatMaxSet, relativeDay, entryTime } from '../prefs';
 import ExercisePicker from './ExercisePicker';
-import { isIsometric } from '../focusArea';
+import { isTimed } from '../focusArea';
 import MaxSetEditor, { EMPTY_MAX_SET, maxSetComplete, maxSetFrom, toMaxSet, type MaxSetInput } from './MaxSetEditor';
 
 interface Props {
@@ -101,7 +101,7 @@ export default function LogScreen({ exercises, selected, onSelect, unit }: Props
               onChange={(e) => e.target.value && setDay(e.target.value)}
             />
           </label>
-          <MaxSetEditor value={rows} onChange={setRows} unit={unit} seconds={!!selected && isIsometric(selected)} />
+          <MaxSetEditor value={rows} onChange={setRows} unit={unit} seconds={!!selected && isTimed(selected)} />
           <label className="field">
             <span className="label">Notes (optional)</span>
             <input className="text-input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. felt strong" />
@@ -119,7 +119,7 @@ export default function LogScreen({ exercises, selected, onSelect, unit }: Props
           <ul className="plain-list">
             {data.todays.map((e) => (
               <li key={e.id} className="list-row">
-                <span>{formatMaxSet(e, !!selected && isIsometric(selected))}</span>
+                <span>{formatMaxSet(e, !!selected && isTimed(selected))}</span>
                 <span className="muted small">
                   {entryTime(e.timestamp)}
                 </span>

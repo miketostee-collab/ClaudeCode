@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { deleteEntry, listEntries, localDate, updateEntry, type Entry, type Exercise, type Unit } from '../db';
 import { formatDate, formatMaxSet, relativeDay, entryTime } from '../prefs';
 import ExercisePicker from './ExercisePicker';
-import { isIsometric } from '../focusArea';
+import { isTimed } from '../focusArea';
 import HistoryChart from './HistoryChart';
 import MaxSetEditor, { maxSetComplete, maxSetFrom, toMaxSet } from './MaxSetEditor';
 
@@ -19,7 +19,7 @@ export default function HistoryScreen({ exercises, selected, onSelect, unit }: P
   const entries = useLiveQuery(() => (exId == null ? [] : listEntries(exId)), [exId]);
   const [editing, setEditing] = useState<string | null>(null);
   const today = localDate();
-  const iso = !!selected && isIsometric(selected);
+  const iso = !!selected && isTimed(selected);
 
   // Group by day, keeping newest-first order.
   const groups: { date: string; items: Entry[] }[] = [];

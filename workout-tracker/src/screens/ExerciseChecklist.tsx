@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Exercise } from '../db';
-import { isIsometric } from '../focusArea';
+import { exerciseTag } from '../focusArea';
 
 interface Props {
   exercises: Exercise[];
@@ -15,12 +15,12 @@ interface Props {
   empty?: string;
   /** If set, each row gets an info button that opens that exercise's guide. */
   onInfo?: (id: string) => void;
-  /** Tag isometric holds (default true; off for a list that is all holds). */
-  tagIsometric?: boolean;
+  /** A category tag not to show, for a list that is all holds or all stretches. */
+  hideTag?: string;
 }
 
 /** Searchable multi-select. Ticking an exercise appends it, so the numbers show workout order. */
-export default function ExerciseChecklist({ exercises, selected, onChange, search = true, label = 'Exercises', empty, onInfo, tagIsometric = true }: Props) {
+export default function ExerciseChecklist({ exercises, selected, onChange, search = true, label = 'Exercises', empty, onInfo, hideTag }: Props) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const shown = q ? exercises.filter((e) => e.name.toLowerCase().includes(q)) : exercises;
@@ -50,7 +50,7 @@ export default function ExerciseChecklist({ exercises, selected, onChange, searc
                 <span className="check-badge" aria-hidden>{pos >= 0 ? pos + 1 : ''}</span>
                 <span>
                   {ex.name}
-                  {tagIsometric && isIsometric(ex) && <span className="iso-tag">Isometric</span>}
+                  <Tag exercise={ex} hide={hideTag} />
                 </span>
               </label>
               {onInfo && (
@@ -67,4 +67,11 @@ export default function ExerciseChecklist({ exercises, selected, onChange, searc
       </ul>
     </div>
   );
+}
+
+/** The Isometric or Stretch tag after an exercise's name, if it has one (and it isn't `hide`). */
+export function Tag({ exercise, hide }: { exercise: Pick<Exercise, 'id' | 'name'>; hide?: string }) {
+  const tag = exerciseTag(exercise);
+  if (!tag || tag === hide) return null;
+  return <span className={tag === 'Stretch' ? 'iso-tag stretch-tag' : 'iso-tag'}>{tag}</span>;
 }

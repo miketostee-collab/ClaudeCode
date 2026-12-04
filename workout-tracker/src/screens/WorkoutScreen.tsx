@@ -21,7 +21,7 @@ import {
   type Workout,
 } from '../db';
 import { formatDate, formatMaxSet, relativeDay, usePref } from '../prefs';
-import { BUILDER_FOCUSES, ISOMETRIC, focusName, isIsometric, shortlist, type BuilderFocus } from '../focusArea';
+import { BUILDER_FOCUSES, ISOMETRIC, STRETCH, focusName, isTimed, shortlist, type BuilderFocus } from '../focusArea';
 import ExerciseChecklist from './ExerciseChecklist';
 import { ExerciseDetail } from './ExercisesScreen';
 import HistoryChart from './HistoryChart';
@@ -232,7 +232,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
             <button
               key={f}
               aria-pressed={focus.includes(f)}
-              className={['focus-option', f === ISOMETRIC && 'focus-iso', focus.includes(f) && 'on'].filter(Boolean).join(' ')}
+              className={['focus-option', (f === ISOMETRIC || f === STRETCH) && 'focus-extra', focus.includes(f) && 'on'].filter(Boolean).join(' ')}
               onClick={() => toggleFocus(f)}
             >
               {f}
@@ -254,13 +254,13 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
               onChange={setSelected}
               search={false}
               label={`${focusLabel} exercises`}
-              tagIsometric={!(focus.length === 1 && focus[0] === ISOMETRIC)}
+              hideTag={focus.length === 1 ? focus[0] : undefined}
               empty={`No ${focusLabel.toLowerCase()} exercises yet. Add one on the Exercises tab, or pick from other muscle groups below.`}
               onInfo={openExercise}
             />
           </>
         ) : (
-          <p className="muted small">Pick one or more focus areas, or Isometric for static holds, to see a shortlist of exercises for them.</p>
+          <p className="muted small">Pick one or more focus areas, or Isometric for static holds or Stretch for stretches, to see a shortlist of exercises for them.</p>
         )}
         <button className="link repeat-toggle" onClick={() => setShowOthers(!showOthers)} aria-expanded={showOthers}>
           {focused ? '+ Add exercises from other muscle groups' : 'Or pick from all exercises'}
@@ -538,7 +538,7 @@ function WorkoutExerciseCard({
   onInfo: () => void;
   onCalculator: (weight?: string) => void;
 }) {
-  const iso = isIsometric({ id: exerciseId, name });
+  const iso = isTimed({ id: exerciseId, name });
   // What this exercise starts from: the repeated workout's max set, else the last time it was done.
   const last = useLiveQuery(async () => ({ e: await getStartingEntry(workout, exerciseId) }), [exerciseId, workout.id, workout.copiedFrom]);
 

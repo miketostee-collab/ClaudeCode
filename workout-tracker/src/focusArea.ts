@@ -64,8 +64,11 @@ export function focusAreasFor(exercise: Pick<Exercise, 'id' | 'name'>): FocusAre
 /** The category tag for static holds (plank, wall sit…), offered and filterable next to the focus areas. */
 export const ISOMETRIC = 'Isometric';
 
-/** What the workout builder can shortlist by: the focus areas, plus all the isometric holds. */
-export const BUILDER_FOCUSES = [...FOCUS_AREAS, ISOMETRIC] as const;
+/** The category tag for stretches (hamstring stretch, child's pose…), offered and filterable like Isometric. */
+export const STRETCH = 'Stretch';
+
+/** What the workout builder can shortlist by: the focus areas, plus all the isometric holds or all the stretches. */
+export const BUILDER_FOCUSES = [...FOCUS_AREAS, ISOMETRIC, STRETCH] as const;
 export type BuilderFocus = (typeof BUILDER_FOCUSES)[number];
 
 /** Name keywords for a custom exercise without a guide that is still clearly a static hold. */
@@ -78,10 +81,32 @@ export function isIsometric(exercise: Pick<Exercise, 'id' | 'name'>): boolean {
   return ISOMETRIC_NAME.test(exercise.name.toLowerCase());
 }
 
+/** Name keywords for a custom exercise without a guide that is clearly a stretch. */
+const STRETCH_NAME = /stretch|child'?s pose|cat.?cow|pigeon|cobra|yoga|mobility/;
+
+/** Whether an exercise is a stretch: flagged in its guide, or by its name when it has no guide. */
+export function isStretch(exercise: Pick<Exercise, 'id' | 'name'>): boolean {
+  const guide = guideFor(exercise);
+  if (guide) return !!guide.stretch;
+  return STRETCH_NAME.test(exercise.name.toLowerCase());
+}
+
+/** The category tag shown on an exercise (Isometric or Stretch), if it has one. */
+export function exerciseTag(exercise: Pick<Exercise, 'id' | 'name'>): typeof ISOMETRIC | typeof STRETCH | undefined {
+  if (isStretch(exercise)) return STRETCH;
+  if (isIsometric(exercise)) return ISOMETRIC;
+  return undefined;
+}
+
+/** Whether an exercise is logged as seconds held (isometric holds and stretches) rather than reps. */
+export function isTimed(exercise: Pick<Exercise, 'id' | 'name'>): boolean {
+  return exerciseTag(exercise) !== undefined;
+}
+
 /**
- * Splits exercises into the shortlist for one or more focus areas, or Isometric (an exercise
- * matches if it trains any of the areas, or is a hold when Isometric is picked), and the rest,
- * keeping their order.
+ * Splits exercises into the shortlist for one or more focus areas, Isometric or Stretch (an
+ * exercise matches if it trains any of the areas, is a hold when Isometric is picked, or is a
+ * stretch when Stretch is picked), and the rest, keeping their order.
  */
 export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(
   exercises: E[],
@@ -89,11 +114,15 @@ export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(
 ): { matches: E[]; others: E[] } {
   const picked: readonly BuilderFocus[] = typeof focus === 'string' ? [focus] : focus;
   const holds = picked.includes(ISOMETRIC);
+  const stretches = picked.includes(STRETCH);
   const matches: E[] = [];
   const others: E[] = [];
   for (const e of exercises) {
     const trains = focusAreasFor(e);
-    const hit = (holds && isIsometric(e)) || picked.some((a) => a !== ISOMETRIC && trains.includes(a));
+    const hit =
+      (holds && isIsometric(e)) ||
+      (stretches && isStretch(e)) ||
+      picked.some((a) => a !== ISOMETRIC && a !== STRETCH && trains.includes(a));
     (hit ? matches : others).push(e);
   }
   return { matches, others };
