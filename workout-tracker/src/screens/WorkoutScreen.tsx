@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   createWorkout,
   deleteWorkout,
+  getLastNote,
   getStartingEntry,
   getWorkout,
   getWorkoutByDate,
@@ -614,6 +615,11 @@ function WorkoutEntryForm({
   const [rows, setRows] = useState<MaxSetInput>(() => maxSetFrom(entry ?? last, formUnit));
   const [notes, setNotes] = useState(entry?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
+  // The note from the last time this exercise was done, as a reminder (seat height, grip, how it felt).
+  const lastNote = useLiveQuery(
+    async () => ({ e: await getLastNote(exerciseId, workout.id, undefined, workout.date) }),
+    [exerciseId, workout.id, workout.date],
+  )?.e;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -642,6 +648,12 @@ function WorkoutEntryForm({
           Weight calculator
         </button>
       </div>
+      {lastNote && (
+        <div className="last-note">
+          <span className="last-note-label">Last note · {relativeDay(lastNote.date, workout.date)}</span>
+          <span className="last-note-text">{lastNote.notes}</span>
+        </div>
+      )}
       <MaxSetEditor value={rows} onChange={setRows} unit={formUnit} seconds={isometric} />
       <input className="text-input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" aria-label="Notes" />
       {error && <div className="error" role="alert">{error}</div>}

@@ -10,6 +10,7 @@ import {
   deleteExercise,
   deleteWorkout,
   getLastEntryOutside,
+  getLastNote,
   getStartingEntry,
   repeatWorkout,
   getWorkoutByDate,
@@ -498,6 +499,18 @@ describe('workouts', () => {
     const w = await createWorkout({ exerciseIds: [bench] }, db);
     await saveWorkoutEntry(w, bench, { unit: 'kg', ...ms(80, 8) }, db);
     expect((await getLastEntryOutside(bench, w, db))!.weight).toBe(75);
+  });
+
+  it('finds the last note from before this workout, skipping entries without one', async () => {
+    const [bench] = await ids('Bench Press');
+    expect(await getLastNote(bench, 'none', db)).toBeUndefined();
+    await addEntry({ exerciseId: bench, unit: 'kg', ...ms(70, 8), notes: 'Seat on 4', timestamp: 1000 }, db);
+    await addEntry({ exerciseId: bench, unit: 'kg', ...ms(72, 8), timestamp: 2000 }, db);
+    const w = await createWorkout({ exerciseIds: [bench] }, db);
+    await saveWorkoutEntry(w, bench, { unit: 'kg', ...ms(80, 8), notes: 'This time' }, db);
+    expect((await getLastNote(bench, w, db))!.notes).toBe('Seat on 4');
+    await addEntry({ exerciseId: bench, unit: 'kg', ...ms(75, 8), notes: '  ', timestamp: 3000 }, db);
+    expect((await getLastNote(bench, w, db))!.notes).toBe('Seat on 4');
   });
 
   it('lists newest first, and deleting removes its entries', async () => {

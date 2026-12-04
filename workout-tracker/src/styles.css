@@ -405,6 +405,9 @@ p > .iso-tag:first-child { margin-left: 0; margin-right: 4px; }
 /* Links on an exercise being logged in a workout: its guide and the weight calculator. */
 .wx-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 .wx-links .link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 15px; }
+.last-note { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--input); border-radius: 8px; overflow-wrap: anywhere; }
+.last-note-label { color: var(--muted); font-size: 13px; }
+.last-note-text { font-size: 15px; white-space: pre-wrap; }
 .wx-links .info-dot { width: 20px; height: 20px; font-size: 12px; }
 .plate-icon { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--accent); position: relative; }
 .plate-icon::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--accent); }

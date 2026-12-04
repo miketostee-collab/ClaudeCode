@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { addEntry, getLastEntry, listEntries, localDate, timestampForDay, type Exercise, type Unit } from '../db';
+import { addEntry, getLastEntry, getLastNote, listEntries, localDate, timestampForDay, type Exercise, type Unit } from '../db';
 import { fmtNum, formatDate, formatMaxSet, relativeDay, entryTime } from '../prefs';
 import ExercisePicker from './ExercisePicker';
 import { isTimed } from '../focusArea';
@@ -23,8 +23,8 @@ export default function LogScreen({ exercises, selected, onSelect, unit }: Props
   // Wrapped in an object so "loading" (undefined) differs from "no history" ({ last: undefined }).
   const data = useLiveQuery(async () => {
     if (exId == null) return null;
-    const [last, all] = await Promise.all([getLastEntry(exId), listEntries(exId)]);
-    return { last, todays: all.filter((e) => e.date === day) };
+    const [last, all, note] = await Promise.all([getLastEntry(exId), listEntries(exId), getLastNote(exId, '')]);
+    return { last, note, todays: all.filter((e) => e.date === day) };
   }, [exId, day]);
 
   const [rows, setRows] = useState<MaxSetInput>(EMPTY_MAX_SET);
@@ -81,7 +81,12 @@ export default function LogScreen({ exercises, selected, onSelect, unit }: Props
               <div className="set-list-v max-set-last">
                 <strong>{fmtNum(last.weight)}</strong> {last.unit} × <strong>{last.reps}</strong> reps
               </div>
-              {last.notes && <div className="muted small">{last.notes}</div>}
+              {data.note && (
+                <div className="last-note">
+                  <span className="last-note-label">Last note · {relativeDay(data.note.date, today)}</span>
+                  <span className="last-note-text">{data.note.notes}</span>
+                </div>
+              )}
             </>
           ) : (
             <div className="muted">No entries yet. Your first one starts the history.</div>
