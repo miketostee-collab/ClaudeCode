@@ -13,6 +13,8 @@ export interface ExerciseGuide {
   steps: string[];
   /** Common mistakes and cues. */
   tips: string[];
+  /** A static hold (plank, wall sit…) rather than reps through a range: tagged and filterable as Isometric. */
+  isometric?: boolean;
 }
 
 /** Guides for the built-in exercises, keyed by their name in DEFAULT_EXERCISES. */
@@ -1225,6 +1227,187 @@ export const GUIDES: Record<string, ExerciseGuide> = {
       'Keep your chest on the pad; lifting it turns it into a cheat row.',
       "Lead with your elbows, and don't shrug.",
       'Log the weight of one dumbbell.',
+    ],
+  },
+  // Isometric holds (Dexie v12). For these, log the hold time in seconds as reps.
+  Plank: {
+    isometric: true,
+    summary: 'Holding a straight line from head to heels on your forearms and toes. The basic isometric core hold.',
+    equipment: 'Bodyweight (a weight plate on your back for extra load)',
+    primary: ['Core (rectus abdominis, transverse abdominis)'],
+    secondary: ['Obliques', 'Front shoulders (anterior deltoids)', 'Glutes', 'Quadriceps'],
+    steps: [
+      'Set your forearms on the floor, elbows under your shoulders, hands apart or clasped.',
+      'Step your feet back so you are on your toes, feet about hip width apart.',
+      'Squeeze your glutes and brace your abs as if about to take a punch, so your body is one straight line.',
+      'Hold, breathing slowly behind the brace, until your form starts to slip.',
+    ],
+    tips: [
+      "Don't let your hips sag or pike up. Look at the floor just ahead of your hands.",
+      'Too hard? Drop to your knees. Too easy? Add a plate on your back or lift one foot.',
+      'Log the hold time in seconds as reps, and any added weight (or 0 for bodyweight).',
+    ],
+  },
+  'Side Plank': {
+    isometric: true,
+    summary: 'Holding your body sideways on one forearm with your hips lifted. Works the obliques and the side of the hips.',
+    equipment: 'Bodyweight (a dumbbell on your hip for extra load)',
+    primary: ['Obliques', 'Core (quadratus lumborum)'],
+    secondary: ['Glutes (gluteus medius)', 'Side shoulders (lateral deltoids)', 'Adductors'],
+    steps: [
+      'Lie on your side with your elbow under your shoulder and your legs straight, feet stacked.',
+      'Brace and lift your hips until your body is a straight line from head to feet.',
+      'Put your top hand on your hip or reach it up to the ceiling.',
+      'Hold, then lower and switch sides.',
+    ],
+    tips: [
+      "Push the floor away so your shoulder doesn't sink towards your ear.",
+      'Too hard? Bend your knees and hold from them. Too easy? Lift the top leg.',
+      'Log the hold time per side in seconds as reps, and any added weight (or 0 for bodyweight).',
+    ],
+  },
+  'Wall Sit': {
+    isometric: true,
+    summary: 'Sitting against a wall with your thighs level with the floor, as if on an invisible chair. A burning quad hold.',
+    equipment: 'Wall (dumbbells or a plate on your lap for extra load)',
+    primary: ['Quadriceps'],
+    secondary: ['Glutes', 'Adductors', 'Calves'],
+    steps: [
+      'Stand with your back flat against a wall and your feet about two feet out from it, hip width apart.',
+      'Slide down the wall until your thighs are level with the floor and your knees are bent to about 90°.',
+      'Keep your knees over your ankles and your whole back against the wall.',
+      'Hold, then press up the wall to stand.',
+    ],
+    tips: [
+      "Keep your hands off your thighs. Cross your arms or hold a weight on your lap.",
+      'Push through your heels and keep your knees in line with your toes.',
+      'Log the hold time in seconds as reps, and any weight on your lap (or 0 for bodyweight).',
+    ],
+  },
+  'Glute Bridge Hold': {
+    isometric: true,
+    summary: 'Lying on your back and holding your hips up in a bridge. A simple glute hold that is easy on the back.',
+    equipment: 'Bodyweight (a dumbbell or plate on your hips for extra load)',
+    primary: ['Glutes'],
+    secondary: ['Hamstrings', 'Core', 'Lower back (erectors)'],
+    steps: [
+      'Lie on your back, knees bent and feet flat on the floor about hip width apart, close to your bum.',
+      'Brace your core and drive through your heels to lift your hips.',
+      'Stop when your body is a straight line from shoulders to knees, and squeeze your glutes hard.',
+      'Hold there, then lower slowly.',
+    ],
+    tips: [
+      "Don't arch your lower back to get higher. The lift comes from your hips.",
+      'Feel it in your hamstrings? Bring your feet a little closer.',
+      'Log the hold time in seconds as reps, and any weight on your hips (or 0 for bodyweight).',
+    ],
+  },
+  'Split Squat Hold': {
+    isometric: true,
+    summary: 'Holding the bottom of a split squat, one foot forward and the back knee just off the floor. Builds leg strength one side at a time.',
+    equipment: 'Bodyweight (dumbbells for extra load)',
+    primary: ['Quadriceps', 'Glutes'],
+    secondary: ['Adductors', 'Hamstrings', 'Core'],
+    steps: [
+      'Stand in a long split stance, feet hip width apart, back heel off the floor.',
+      'Lower straight down until your back knee is just above the floor and your front thigh is about level.',
+      'Keep your torso upright and your weight through your front heel.',
+      'Hold, then stand up and switch legs.',
+    ],
+    tips: [
+      'Keep your front knee in line with your toes.',
+      "Don't rest the back knee on the floor.",
+      'Log the hold time per leg in seconds as reps, and the weight of one dumbbell (or 0 for bodyweight).',
+    ],
+  },
+  'Dead Hang': {
+    isometric: true,
+    summary: 'Hanging from a pull-up bar with straight arms. Builds grip strength and decompresses the spine and shoulders.',
+    equipment: 'Pull-up bar (a weight belt for extra load)',
+    primary: ['Forearms (grip)', 'Lats'],
+    secondary: ['Upper back and traps', 'Rotator cuff', 'Core'],
+    steps: [
+      'Grip the bar overhand, hands a little wider than your shoulders.',
+      'Step or lift your feet off so you hang with straight arms.',
+      'Keep a slight brace in your core and let your shoulders rise towards your ears without going floppy.',
+      'Hold until your grip is about to go, then step down.',
+    ],
+    tips: [
+      'Wrap your thumbs around the bar for a safer grip.',
+      'Use a box or bench to get up and down, rather than dropping.',
+      'Log the hold time in seconds as reps, and any added weight (or 0 for bodyweight).',
+    ],
+  },
+  'Superman Hold': {
+    isometric: true,
+    summary: 'Lying face down and holding your arms and legs up off the floor. Strengthens the lower back and the back of the body.',
+    equipment: 'Bodyweight (light dumbbells in your hands for extra load)',
+    primary: ['Lower back (erectors)'],
+    secondary: ['Glutes', 'Hamstrings', 'Upper back and traps', 'Rear shoulders (posterior deltoids)'],
+    steps: [
+      'Lie face down with your arms stretched out in front and your legs straight.',
+      'Squeeze your glutes and lift your arms, chest and legs a few inches off the floor.',
+      'Keep your neck long by looking at the floor.',
+      'Hold, then lower slowly.',
+    ],
+    tips: [
+      "Lift only as high as is comfortable. Don't crank your neck up.",
+      'Too hard? Lift arms and legs on opposite sides only.',
+      'Log the hold time in seconds as reps, and any added weight (or 0 for bodyweight).',
+    ],
+  },
+  'Bicep Curl Hold': {
+    isometric: true,
+    summary: 'Holding dumbbells halfway up a curl, forearms level with the floor. Keeps the biceps under tension the whole time.',
+    equipment: 'Dumbbells (or a barbell)',
+    primary: ['Biceps'],
+    secondary: ['Brachialis', 'Forearms (grip)'],
+    steps: [
+      'Stand tall holding a dumbbell in each hand, palms facing forward.',
+      'Curl them up until your elbows are bent to 90° and your forearms are level with the floor.',
+      'Keep your elbows pinned to your sides and your shoulders down.',
+      'Hold, then lower under control.',
+    ],
+    tips: [
+      "Don't lean back or let your elbows drift forward.",
+      'Use a lighter weight than for curls; the hold gets hard fast.',
+      'Log the hold time in seconds as reps, and the weight of one dumbbell.',
+    ],
+  },
+  'Lateral Raise Hold': {
+    isometric: true,
+    summary: 'Holding dumbbells out to the sides at shoulder height. A hold for the side shoulders.',
+    equipment: 'Dumbbells',
+    primary: ['Side shoulders (lateral deltoids)'],
+    secondary: ['Upper back and traps', 'Front shoulders (anterior deltoids)'],
+    steps: [
+      'Stand tall with a light dumbbell in each hand at your sides.',
+      'Raise them out to the sides with a slight bend in your elbows until your arms are level with your shoulders.',
+      'Keep your shoulders down and your little fingers level with your thumbs.',
+      'Hold, then lower slowly.',
+    ],
+    tips: [
+      "Don't shrug. Think of pushing the dumbbells out, not up.",
+      'Start much lighter than your lateral raise weight.',
+      'Log the hold time in seconds as reps, and the weight of one dumbbell.',
+    ],
+  },
+  'Push-up Hold': {
+    isometric: true,
+    summary: 'Holding the bottom of a push-up, chest just above the floor. Builds pressing strength in the chest and triceps.',
+    equipment: 'Bodyweight (a weight plate on your back for extra load)',
+    primary: ['Chest (pectoralis major)', 'Triceps'],
+    secondary: ['Front shoulders (anterior deltoids)', 'Core', 'Serratus anterior'],
+    steps: [
+      'Start in a high plank with hands slightly wider than your shoulders, body straight from head to heels.',
+      'Bend your elbows to lower until your chest is a few centimetres above the floor, elbows about 45° from your body.',
+      'Brace your core and squeeze your glutes so your body stays in one line.',
+      'Hold, then push back up or lower to the floor.',
+    ],
+    tips: [
+      "Don't let your hips sag or your elbows flare out wide.",
+      'Too hard? Hold halfway down, or do it with your knees on the floor.',
+      'Log the hold time in seconds as reps, and any added weight (or 0 for bodyweight).',
     ],
   },
 };

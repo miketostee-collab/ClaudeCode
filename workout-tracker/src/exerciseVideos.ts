@@ -90,6 +90,17 @@ export const VIDEOS: Record<string, ExerciseVideo> = {
   'Bicep Straight Barbell Curl': { id: 'LY1V6UbRHFM', seconds: 113, channel: 'ScottHermanFitness' },
   'Bicep seated dumbbell curl': { id: 'nZkCoxZun0Y', seconds: 94, channel: 'David Duncan' },
   'Box Squat Jump': { id: 'kNIInK_Le8I', seconds: 62, channel: 'NASM' },
+  // Isometric holds (2026-12-04). Lengths not checked yet (YouTube unreachable from the build machine), except where set.
+  Plank: { id: 'OBT5cBlp5_s', channel: 'James White - Trainer' },
+  'Side Plank': { id: 'Ujf5ELfqI7o', channel: 'Balance and Movement with Form Fit' },
+  'Wall Sit': { id: 'JaZNYM3zAP0', channel: 'Well+Good' },
+  'Glute Bridge Hold': { id: 'DxGF-77A7CQ', channel: 'Fitasamamabear' },
+  'Split Squat Hold': { id: 'vTSYqeBRV9I', channel: 'OPEX Bristol' },
+  'Dead Hang': { id: 'Uk2ggvbFNOI', channel: 'Renzu' },
+  'Superman Hold': { id: 'g0Kr9Wd3CeQ', seconds: 16, channel: 'FIT.nl' },
+  'Bicep Curl Hold': { id: 'Tgdcol6qJSk', channel: 'Respond Fitness' },
+  'Lateral Raise Hold': { id: '290DPNfdW50', seconds: 14, channel: 'Pitt Strength and Conditioning' },
+  'Push-up Hold': { id: '8JC7gOyW_Tk', channel: 'FITASTIC' },
   // Added 2026-12-02 with the Dexie v10 exercises.
   'Decline Bench Press': { id: 'IqXtJnai1ik', channel: 'Generation Iron' },
   'Machine Chest Press': { id: 'n1Dyy3De1Rc', channel: 'Travis Tarrant' },

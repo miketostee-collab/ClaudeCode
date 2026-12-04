@@ -23,15 +23,20 @@ export function maxSetComplete(v: MaxSetInput) {
   return v.weight !== '' && v.reps !== '';
 }
 
-/** Two fields: the heaviest weight lifted, and the reps done at it. */
+/**
+ * Two fields: the heaviest weight lifted, and the reps done at it. For an isometric hold
+ * (`seconds`) the second field is the time held, stored in reps.
+ */
 export default function MaxSetEditor({
   value,
   onChange,
   unit,
+  seconds = false,
 }: {
   value: MaxSetInput;
   onChange: (v: MaxSetInput) => void;
   unit: Unit;
+  seconds?: boolean;
 }) {
   return (
     <div className="max-set">
@@ -48,7 +53,7 @@ export default function MaxSetEditor({
       </label>
       <span className="times" aria-hidden>×</span>
       <label className="field">
-        <span className="label">Reps</span>
+        <span className="label">{seconds ? 'Seconds held' : 'Reps'}</span>
         <input
           className="set-input"
           inputMode="numeric"

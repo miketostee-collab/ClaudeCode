@@ -61,10 +61,28 @@ export function focusAreasFor(exercise: Pick<Exercise, 'id' | 'name'>): FocusAre
   return rule ? [rule[1]] : [];
 }
 
-/** Splits exercises into the shortlist for a focus area and the rest, keeping their order. */
-export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(exercises: E[], focus: FocusArea): { matches: E[]; others: E[] } {
+/** The category tag for static holds (plank, wall sit…), shown and filterable next to the focus areas. */
+export const ISOMETRIC = 'Isometric';
+
+/** What the workout builder can shortlist by: a focus area, or all the isometric holds. */
+export const BUILDER_FOCUSES = [...FOCUS_AREAS, ISOMETRIC] as const;
+export type BuilderFocus = (typeof BUILDER_FOCUSES)[number];
+
+/** Name keywords for a custom exercise without a guide that is still clearly a static hold. */
+const ISOMETRIC_NAME = /isometric|\biso\b|plank|wall ?sit|\bholds?\b|dead ?hang|l-?sit|hollow/;
+
+/** Whether an exercise is an isometric hold: flagged in its guide, or by its name when it has no guide. */
+export function isIsometric(exercise: Pick<Exercise, 'id' | 'name'>): boolean {
+  const guide = guideFor(exercise);
+  if (guide) return !!guide.isometric;
+  return ISOMETRIC_NAME.test(exercise.name.toLowerCase());
+}
+
+/** Splits exercises into the shortlist for a focus area (or Isometric) and the rest, keeping their order. */
+export function shortlist<E extends Pick<Exercise, 'id' | 'name'>>(exercises: E[], focus: BuilderFocus): { matches: E[]; others: E[] } {
   const matches: E[] = [];
   const others: E[] = [];
-  for (const e of exercises) (focusAreasFor(e).includes(focus) ? matches : others).push(e);
+  const test = focus === ISOMETRIC ? isIsometric : (e: E) => focusAreasFor(e).includes(focus);
+  for (const e of exercises) (test(e) ? matches : others).push(e);
   return { matches, others };
 }

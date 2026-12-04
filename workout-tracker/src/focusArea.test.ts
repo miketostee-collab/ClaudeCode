@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_EXERCISES, defaultExerciseId } from './db';
 import { EXTRA_GUIDES } from './exerciseGuide';
-import { FOCUS_AREAS, focusAreasFor, shortlist } from './focusArea';
+import { FOCUS_AREAS, focusAreasFor, isIsometric, shortlist } from './focusArea';
 
 const builtIn = (name: string) => ({ id: defaultExerciseId(name)!, name });
 
@@ -18,8 +18,12 @@ describe('focus areas', () => {
     expect(focusAreasFor(builtIn('Dips'))).toEqual(['Chest', 'Triceps']);
   });
 
-  it('gives every built-in and guided custom exercise at least one area', () => {
-    for (const name of DEFAULT_EXERCISES) expect(focusAreasFor(builtIn(name)), name).not.toEqual([]);
+  it('gives every built-in and guided custom exercise at least one area, apart from the core holds', () => {
+    const coreOnly = ['Plank', 'Side Plank'];
+    for (const name of DEFAULT_EXERCISES) {
+      if (coreOnly.includes(name)) expect(focusAreasFor(builtIn(name)), name).toEqual([]);
+      else expect(focusAreasFor(builtIn(name)), name).not.toEqual([]);
+    }
     for (const name of Object.keys(EXTRA_GUIDES)) expect(focusAreasFor({ id: 'custom', name }), name).not.toEqual([]);
   });
 
@@ -47,5 +51,37 @@ describe('focus areas', () => {
     const { matches, others } = shortlist(list, 'Legs');
     expect(matches.map((e) => e.name)).toEqual(['Squat', 'Leg Press']);
     expect(others.map((e) => e.name)).toEqual(['Bench Press', 'Bicep Curl']);
+  });
+
+  it('tags the ten isometric holds, and only them, among the built-ins', () => {
+    const iso = DEFAULT_EXERCISES.filter((n) => isIsometric(builtIn(n)));
+    expect(iso).toEqual([
+      'Plank',
+      'Side Plank',
+      'Wall Sit',
+      'Glute Bridge Hold',
+      'Split Squat Hold',
+      'Dead Hang',
+      'Superman Hold',
+      'Bicep Curl Hold',
+      'Lateral Raise Hold',
+      'Push-up Hold',
+    ]);
+    // A hold still sits in its muscle group too.
+    expect(focusAreasFor(builtIn('Wall Sit'))).toEqual(['Legs']);
+    expect(focusAreasFor(builtIn('Push-up Hold'))).toEqual(['Chest', 'Triceps']);
+    expect(focusAreasFor(builtIn('Bicep Curl Hold'))).toEqual(['Biceps']);
+    expect(focusAreasFor(builtIn('Lateral Raise Hold'))).toEqual(['Shoulders']);
+    expect(focusAreasFor(builtIn('Dead Hang'))).toEqual(['Back']);
+  });
+
+  it('shortlists isometric holds, by guide or by name for custom exercises', () => {
+    const list = [builtIn('Squat'), builtIn('Wall Sit'), { id: 'c1', name: 'Hollow body hold' }, { id: 'c2', name: 'Cable crunch' }, builtIn('Plank')];
+    const { matches, others } = shortlist(list, 'Isometric');
+    expect(matches.map((e) => e.name)).toEqual(['Wall Sit', 'Hollow body hold', 'Plank']);
+    expect(others.map((e) => e.name)).toEqual(['Squat', 'Cable crunch']);
+    expect(isIsometric({ id: 'x', name: 'Isometric neck press' })).toBe(true);
+    expect(isIsometric({ id: 'x', name: 'L-sit' })).toBe(true);
+    expect(isIsometric({ id: 'x', name: 'Holdsworth row' })).toBe(false);
   });
 });

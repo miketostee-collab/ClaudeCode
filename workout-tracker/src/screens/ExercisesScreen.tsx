@@ -13,12 +13,15 @@ import {
 import { guideFor, photosFor } from '../exerciseGuide';
 import { embedUrl, formatLength, thumbnailUrl, videoFor } from '../exerciseVideos';
 import { MuscleDiagram } from './MuscleDiagram';
-import { formatMaxSet, relativeDay } from '../prefs';
+import { isIsometric } from '../focusArea';
+import { formatMaxSet, relativeDay, usePref } from '../prefs';
 
 export default function ExercisesScreen({ exercises }: { exercises: Exercise[] }) {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  // Show every exercise, or only the isometric holds; remembered on this phone.
+  const [kind, setKind] = usePref<'all' | 'isometric'>('exerciseKind', 'all');
   const [viewing, setViewing] = useState<string | null>(null);
 
   const open = exercises.find((e) => e.id === viewing);
@@ -37,9 +40,11 @@ export default function ExercisesScreen({ exercises }: { exercises: Exercise[] }
 
   const q = query.trim().toLowerCase();
   const shown = exercises.filter((ex) => {
+    const iso = isIsometric(ex);
+    if (kind === 'isometric' && !iso) return false;
     if (!q) return true;
     const g = guideFor(ex);
-    return ex.name.toLowerCase().includes(q) || !!g?.primary.some((m) => m.toLowerCase().includes(q));
+    return ex.name.toLowerCase().includes(q) || !!g?.primary.some((m) => m.toLowerCase().includes(q)) || (iso && 'isometric'.includes(q));
   });
 
   return (
@@ -52,9 +57,21 @@ export default function ExercisesScreen({ exercises }: { exercises: Exercise[] }
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Search exercises"
       />
+      <div className="segmented" role="tablist" aria-label="Exercise type">
+        <button role="tab" aria-selected={kind === 'all'} className={kind === 'all' ? 'seg active' : 'seg'} onClick={() => setKind('all')}>
+          All
+        </button>
+        <button role="tab" aria-selected={kind === 'isometric'} className={kind === 'isometric' ? 'seg active' : 'seg'} onClick={() => setKind('isometric')}>
+          Isometric
+        </button>
+      </div>
 
       <section className="card">
-        <p className="muted small">Tap an exercise for how to do it and the muscles it works.</p>
+        <p className="muted small">
+          {kind === 'isometric'
+            ? 'Static holds: log the time held in seconds where you would log reps.'
+            : 'Tap an exercise for how to do it and the muscles it works.'}
+        </p>
         <ul className="plain-list">
           {shown.map((ex) => {
             const g = guideFor(ex);
@@ -69,6 +86,7 @@ export default function ExercisesScreen({ exercises }: { exercises: Exercise[] }
                 >
                   <span>
                     <strong>{ex.name}</strong>
+                    {isIsometric(ex) && <span className="iso-tag">Isometric</span>}
                     {g && <div className="muted small">{g.primary.join(', ')}</div>}
                   </span>
                   <span className="muted" aria-hidden>›</span>
@@ -78,7 +96,9 @@ export default function ExercisesScreen({ exercises }: { exercises: Exercise[] }
           })}
         </ul>
         {exercises.length === 0 && <p className="muted">No exercises. Add one below.</p>}
-        {exercises.length > 0 && shown.length === 0 && <p className="muted">No exercises match.</p>}
+        {exercises.length > 0 && shown.length === 0 && (
+          <p className="muted">{kind === 'isometric' && !q ? 'No isometric exercises yet.' : 'No exercises match.'}</p>
+        )}
       </section>
 
       <form className="card stack" onSubmit={add}>
@@ -114,6 +134,7 @@ export function ExerciseDetail({
 }) {
   const guide = guideFor(exercise);
   const photos = photosFor(exercise);
+  const iso = isIsometric(exercise);
   const [renaming, setRenaming] = useState(false);
   const today = localDate();
   const stats = useLiveQuery(async () => {
@@ -147,6 +168,11 @@ export function ExerciseDetail({
           <RenameForm exercise={exercise} onDone={() => setRenaming(false)} />
         ) : (
           <h2 className="ex-title">{exercise.name}</h2>
+        )}
+        {iso && (
+          <p className="small">
+            <span className="iso-tag">Isometric</span> A static hold. Log the time held in seconds where you would log reps.
+          </p>
         )}
         {photos && (
           <figure className="ex-photos">
@@ -217,11 +243,11 @@ export function ExerciseDetail({
           <ul className="plain-list">
             <li className="list-row">
               <span>Last · {relativeDay(stats.last!.date, today)}</span>
-              <strong>{formatMaxSet(stats.last!)}</strong>
+              <strong>{formatMaxSet(stats.last!, iso)}</strong>
             </li>
             <li className="list-row">
               <span>Best · {relativeDay(stats.best!.date, today)}</span>
-              <strong>{formatMaxSet(stats.best!)}</strong>
+              <strong>{formatMaxSet(stats.best!, iso)}</strong>
             </li>
           </ul>
         )}
