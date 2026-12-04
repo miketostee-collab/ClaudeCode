@@ -141,6 +141,30 @@ const ISOMETRIC_EXERCISES = [
   'Push-up Hold',
 ];
 
+/** Added in Dexie v13 (seeded into existing databases by that upgrade): stretches, tagged Stretch by their guides. */
+const STRETCH_EXERCISES = [
+  'Seated Hamstring Stretch',
+  'Side-Lying Quad Stretch',
+  'Kneeling Hip Flexor Stretch',
+  'Wall Calf Stretch',
+  'Figure-Four Glute Stretch',
+  'Elbows-Back Chest Stretch',
+  'Ball Chest Stretch',
+  'Cross-Body Shoulder Stretch',
+  'Behind-Back Shoulder Stretch',
+  'Overhead Reach Stretch',
+  'Standing Biceps Stretch',
+  'Kneeling Biceps and Wrist Stretch',
+  'Overhead Triceps Stretch',
+  'Triceps Side Stretch',
+  "Child's Pose",
+  'Cat-Cow Stretch',
+  'Wall Lat Stretch',
+  'Upper Back Stretch',
+  'Lying Spinal Twist',
+  'Knees-to-Chest Stretch',
+];
+
 export const DEFAULT_EXERCISES = [
   'Bench Press',
   'Squat',
@@ -197,6 +221,7 @@ export const DEFAULT_EXERCISES = [
   ...DECEMBER_EXERCISES,
   ...BENT_BAR_EXERCISES,
   ...ISOMETRIC_EXERCISES,
+  ...STRETCH_EXERCISES,
 ];
 
 
@@ -386,7 +411,7 @@ export class WorkoutDB extends Dexie {
       .upgrade((tx) =>
         addMissingDefaults(
           tx,
-          DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n) && !DECEMBER_EXERCISES.includes(n) && !BENT_BAR_EXERCISES.includes(n) && !ISOMETRIC_EXERCISES.includes(n)),
+          DEFAULT_EXERCISES.filter((n) => !KETTLEBELL_EXERCISES.includes(n) && !DECEMBER_EXERCISES.includes(n) && !BENT_BAR_EXERCISES.includes(n) && !ISOMETRIC_EXERCISES.includes(n) && !STRETCH_EXERCISES.includes(n)),
         ),
       );
     // v8: kettlebell exercises, added the same way (only these, so a built-in deleted since v7 stays deleted).
@@ -407,6 +432,8 @@ export class WorkoutDB extends Dexie {
     this.version(11).stores({}).upgrade((tx) => addMissingDefaults(tx, BENT_BAR_EXERCISES));
     // v12: 10 isometric holds, added the same way (only these).
     this.version(12).stores({}).upgrade((tx) => addMissingDefaults(tx, ISOMETRIC_EXERCISES));
+    // v13: 20 stretches, added the same way (only these).
+    this.version(13).stores({}).upgrade((tx) => addMissingDefaults(tx, STRETCH_EXERCISES));
 
     // The app uses the new tables under their usual names.
     this.exercises = this.table('exercises_u');
