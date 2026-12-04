@@ -828,6 +828,24 @@ export async function getLastEntryOutside(
     .first();
 }
 
+/**
+ * The newest entry with a note for an exercise, from outside the given workout and
+ * optionally only from that day or earlier: what to remind the person of while logging.
+ */
+export async function getLastNote(
+  exerciseId: string,
+  workoutId: string,
+  database: WorkoutDB = db,
+  onOrBefore?: string,
+) {
+  return database.entries
+    .where('[exerciseId+timestamp]')
+    .between([exerciseId, Dexie.minKey], [exerciseId, Dexie.maxKey])
+    .reverse()
+    .filter((e) => e.workoutId !== workoutId && !!e.notes?.trim() && (!onOrBefore || e.date <= onOrBefore))
+    .first();
+}
+
 // ---- Backup ----
 
 export interface Backup {
