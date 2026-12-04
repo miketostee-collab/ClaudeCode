@@ -399,6 +399,33 @@ describe('upgrade from version 11', () => {
   });
 });
 
+describe('upgrade from version 12', () => {
+  it('adds the stretches, skipping one the person already made', async () => {
+    const name = `test-upgrade12-${n++}`;
+    const old = await makeOld(name, 12, {
+      exercises_u: 'id, name, dirty',
+      workouts_u: 'id, date, dirty',
+      entries_u: 'id, exerciseId, date, workoutId, [exerciseId+timestamp], dirty',
+      pendingDeletes: 'key',
+      meta: 'key',
+    });
+    const v12 = DEFAULT_EXERCISES.slice(0, DEFAULT_EXERCISES.indexOf('Seated Hamstring Stretch')).filter((x) => x !== 'Plank');
+    await old.table('exercises_u').bulkAdd(v12.map((x) => ({ id: defaultExerciseId(x)!, name: x, updatedAt: 0, dirty: 0 })));
+    await old.table('exercises_u').add({ id: 'mine-childs-pose', name: "child's pose", updatedAt: 5, dirty: 0 });
+    old.close();
+
+    const up = new WorkoutDB(name);
+    await up.open();
+    const ex = await listExercises(up);
+    // A built-in deleted earlier stays deleted.
+    expect(ex.find((e) => e.name === 'Plank')).toBeUndefined();
+    expect(ex.filter((e) => exerciseNameKey(e.name) === exerciseNameKey("Child's Pose")).map((e) => e.id)).toEqual(['mine-childs-pose']);
+    expect(ex.find((e) => e.name === 'Wall Calf Stretch')).toMatchObject({ id: 'default:wall-calf-stretch', updatedAt: 0, dirty: 0 });
+    expect(ex).toHaveLength(DEFAULT_EXERCISES.length - 1);
+    await up.delete();
+  });
+});
+
 describe('change tracking', () => {
   it('seeds built-in exercises with fixed ids and no pending changes', async () => {
     const ex = await listExercises(db);

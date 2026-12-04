@@ -153,7 +153,7 @@ button, input, select { font: inherit; color: inherit; }
 .row-main { flex: 1; text-align: left; background: none; border: 0; padding: 0; min-height: 40px; }
 .edit-row { padding: 12px 0; border-bottom: 1px solid var(--border); }
 
-.segmented { display: grid; grid-template-columns: 1fr 1fr; background: var(--input); border-radius: 10px; padding: 4px; }
+.segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--input); border-radius: 10px; padding: 4px; }
 .seg { min-height: 42px; border: 0; background: none; border-radius: 8px; font-weight: 600; }
 .seg.active { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
 
@@ -235,13 +235,20 @@ p { margin: 0; }
 
 
 /* Focus area picker when building a new workout */
-.focus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.focus-option { min-height: 46px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: inherit; font-weight: 600; font-size: 14px; padding: 0 2px; }
+.focus-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.focus-option { grid-column: span 2; min-height: 46px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: inherit; font-weight: 600; font-size: 14px; padding: 0 2px; }
 .focus-option.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.focus-option.focus-iso { grid-column: 1 / -1; min-height: 40px; }
+.focus-option.focus-extra { grid-column: span 3; min-height: 40px; }
 
-/* Isometric (static hold) tag on exercise rows and pages */
+/* Weight / Isometric / Stretch sections in the workout builder's lists */
+.check-section { display: grid; gap: 6px; }
+.check-section + .check-section { margin-top: 8px; }
+.check-section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.check-section-title .muted { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+/* Isometric (static hold) and Stretch tags on exercise rows and pages */
 .iso-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); font-size: 11px; font-weight: 600; line-height: 16px; vertical-align: 2px; white-space: nowrap; }
+.stretch-tag { border-color: #4ade80; color: #4ade80; }
 p > .iso-tag:first-child { margin-left: 0; margin-right: 4px; }
 
 .sticky-action { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 64px); background: var(--card); padding-top: 8px; z-index: 1; }

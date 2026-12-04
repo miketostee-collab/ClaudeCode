@@ -58,6 +58,7 @@ const RULES: Rule[] = [
   { test: /lower back|erector/, regions: ['lowerBack'], name: 'Erector spinae' },
   { test: /oblique/, regions: ['abs', 'obliques'], name: 'Rectus abdominis and obliques' },
   { test: /core|abs\b|abdominal/, regions: ['abs'], name: 'Rectus abdominis' },
+  { test: /hip flexor|iliopsoas/, regions: ['quads'], name: 'Iliopsoas and rectus femoris' },
   { test: /glute/, regions: ['glutes'], name: 'Gluteus maximus' },
   { test: /hamstring/, regions: ['hamstrings'], name: 'Hamstrings (biceps femoris, semitendinosus, semimembranosus)' },
   { test: /quad/, regions: ['quads'], name: 'Quadriceps femoris' },
