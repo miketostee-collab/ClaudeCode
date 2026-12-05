@@ -14,6 +14,9 @@
   --md-idle: #3a4a68;
   --md-primary: #f43f5e;
   --md-secondary: #8b3a55;
+  --md-up: #22c55e;
+  --md-same: #facc15;
+  --md-down: #f43f5e;
   color-scheme: dark;
 }
 
@@ -366,6 +369,16 @@ p > .iso-tag:first-child { margin-left: 0; margin-right: 4px; }
 .md-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .md-swatch.md-primary { background: var(--md-primary); }
 .md-swatch.md-secondary { background: var(--md-secondary); }
+.md-muscle.md-up { fill: var(--md-up); }
+.md-muscle.md-same { fill: var(--md-same); }
+.md-muscle.md-down { fill: var(--md-down); }
+.md-swatch.md-up { background: var(--md-up); }
+.md-swatch.md-same { background: var(--md-same); }
+.md-swatch.md-down { background: var(--md-down); }
+.md-swatch.md-none { background: var(--md-idle); }
+.trend-map { margin: 0; }
+.trend-key { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+.trend-key li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 
 /* Weight calculator (screens/PlateCalculator.tsx): typed total -> bar + colour-coded plates. */
 .plate-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 14px; }
