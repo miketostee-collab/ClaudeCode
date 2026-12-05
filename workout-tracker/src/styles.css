@@ -71,16 +71,16 @@ button, input, select { font: inherit; color: inherit; }
 
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--card); border-top: 1px solid var(--border);
 }
 .tab {
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 8px 0 10px; min-height: 56px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 0 10px; min-height: 64px;
   background: none; border: 0; font-size: 12px; color: var(--muted);
 }
-.tab-icon { font-size: 20px; line-height: 1; }
+.tab-icon { font-size: 28px; line-height: 1; }
 .tab.active { color: var(--accent); font-weight: 600; }
 
 .stack { display: flex; flex-direction: column; gap: 14px; }
@@ -193,7 +193,7 @@ p { margin: 0; }
 .set-list-v strong { font-size: 22px; }
 
 /* Workouts */
-.tab { font-size: 11px; }
+.tab { font-size: 12px; }
 .workout-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .workout-head > div { flex: 1; min-width: 0; }
 .workout-title { font-size: 22px; font-weight: 800; margin: 2px 0; }
@@ -243,7 +243,7 @@ p { margin: 0; }
 
 
 /* Focus area picker when building a new workout */
-.focus-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.focus-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .focus-option { grid-column: span 2; min-height: 46px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: inherit; font-weight: 600; font-size: 14px; padding: 0 2px; }
 .focus-option.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .focus-option.focus-extra { grid-column: span 3; min-height: 40px; }
