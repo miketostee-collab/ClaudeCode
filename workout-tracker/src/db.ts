@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie';
+import { recentWorkoutExercises } from './frequency';
 
 export type Unit = 'lb' | 'kg';
 
@@ -674,6 +675,15 @@ export async function listSavedWorkouts(database: WorkoutDB = db) {
 
 export function listWorkoutEntries(workoutId: string, database: WorkoutDB = db) {
   return database.entries.where('workoutId').equals(workoutId).toArray();
+}
+
+/** The exercises logged in each of the last 30 workouts, most recent first (the builder's frequency dots). */
+export async function listRecentWorkoutExercises(database: WorkoutDB = db) {
+  const [workouts, entries] = await Promise.all([
+    database.workouts.toArray(),
+    database.entries.where('workoutId').above('').toArray(),
+  ]);
+  return recentWorkoutExercises(workouts, entries);
 }
 
 function cleanIds(ids: string[]) {
