@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import type { Exercise } from '../db';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { listRecentWorkoutExercises, type Exercise } from '../db';
 import { exerciseTag, groupByKind } from '../focusArea';
+import { FREQUENCY_WORKOUTS, frequencyDots } from '../frequency';
 
 interface Props {
   exercises: Exercise[];
@@ -24,6 +26,7 @@ interface Props {
 /** Searchable multi-select. Ticking an exercise appends it, so the numbers show workout order. */
 export default function ExerciseChecklist({ exercises, selected, onChange, search = true, label = 'Exercises', empty, onInfo, hideTag, sections = false }: Props) {
   const [query, setQuery] = useState('');
+  const recent = useLiveQuery(() => listRecentWorkoutExercises(), []);
   const q = query.trim().toLowerCase();
   const shown = q ? exercises.filter((e) => e.name.toLowerCase().includes(q)) : exercises;
 
@@ -41,6 +44,11 @@ export default function ExerciseChecklist({ exercises, selected, onChange, searc
         onChange={(e) => setQuery(e.target.value)}
         aria-label="Search exercises"
       />
+      )}
+      {recent && recent.length > 0 && shown.length > 0 && (
+        <p className="muted small freq-hint">
+          <span className="freq-dot on" aria-hidden /> Dots are your last {Math.min(recent.length, FREQUENCY_WORKOUTS)} workouts, newest top left, filled where you did the exercise.
+        </p>
       )}
       {sections && shown.length > 0 ? (
         groupByKind(shown).map((g) => (
@@ -71,6 +79,7 @@ export default function ExerciseChecklist({ exercises, selected, onChange, searc
                   {ex.name}
                   {!untagged && <Tag exercise={ex} hide={hideTag} />}
                 </span>
+                {recent && <FrequencyDots recent={recent} exerciseId={ex.id} />}
               </label>
               {onInfo && (
                 <button type="button" className="check-info" onClick={() => onInfo(ex.id)} aria-label={`About ${ex.name}`}>
@@ -86,6 +95,24 @@ export default function ExerciseChecklist({ exercises, selected, onChange, searc
       </ul>
     );
   }
+}
+
+/**
+ * A 3 × 10 grid of small dots, one per recent workout (most recent first, reading left to
+ * right, top row first): filled where the exercise was logged in that workout, faint where
+ * there is no workout yet.
+ */
+function FrequencyDots({ recent, exerciseId }: { recent: Set<string>[]; exerciseId: string }) {
+  const dots = frequencyDots(recent, exerciseId);
+  const done = dots.filter(Boolean).length;
+  const of = Math.min(recent.length, FREQUENCY_WORKOUTS);
+  return (
+    <span className="freq-dots" role="img" aria-label={`In ${done} of your last ${of} workouts`}>
+      {dots.map((d, i) => (
+        <span key={i} className={d ? 'freq-dot on' : d === null ? 'freq-dot none' : 'freq-dot'} />
+      ))}
+    </span>
+  );
 }
 
 /** The Isometric or Stretch tag after an exercise's name, if it has one (and it isn't `hide`). */
