@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { listAllEntries, localDate, type Exercise, type Unit } from '../db';
+import { listAllEntries, localDate, type Entry, type Exercise, type Unit } from '../db';
 import { computeInsights, type Insights, type WeekBar } from '../insights';
 import { shortDay } from '../chartData';
 import { fmtNum, relativeDay } from '../prefs';
 import HistoryChart from './HistoryChart';
 import { photoForDay, photoUrl } from '../homePhoto';
+import { muscleTrends } from '../muscleTrend';
+import { MuscleTrendMap } from './MuscleDiagram';
 
 interface Props {
   exercises: Exercise[];
@@ -48,6 +50,7 @@ export default function HomeScreen({ exercises, unit, onStartWorkout }: Props) {
       <DailyPhoto today={today} />
       <Motivation messages={insights.messages} />
       <KeyStats insights={insights} today={today} />
+      <MuscleProgress entries={entries} exercises={exercises} today={today} />
       <Progress insights={insights} exercises={exercises} unit={unit} />
       <NextWeek insights={insights} onStartWorkout={onStartWorkout} />
     </div>
@@ -120,6 +123,22 @@ function Stat({ value, label }: { value: number; label: string }) {
       <span className="stat-value">{value}</span>
       <span className="stat-label">{label}</span>
     </div>
+  );
+}
+
+/** Body diagram coloured by each muscle's 2-week trend (src/muscleTrend.ts). */
+function MuscleProgress({ entries, exercises, today }: { entries: Entry[]; exercises: Exercise[]; today: string }) {
+  const trends = useMemo(() => muscleTrends(entries, exercises, today), [entries, exercises, today]);
+  return (
+    <section className="card stack" aria-label="Muscle progress">
+      <div className="card-kicker">Muscle progress (2 weeks)</div>
+      <MuscleTrendMap trends={trends} />
+      <p className="muted small">
+        Your heaviest weight on the latest day against the first day of the last 2 weeks (or the time before, if you did it
+        once), for the exercises that mainly work each muscle. If they disagree, the lowest result shows. Holds and
+        bodyweight exercises use seconds or reps; stretches aren't counted.
+      </p>
+    </section>
   );
 }
 
