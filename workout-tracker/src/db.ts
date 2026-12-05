@@ -502,9 +502,15 @@ export function timestampForDay(date: string, now: number = Date.now()): number 
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function checkDay(date: string) {
+/** Entries can only be logged for today or earlier; a workout can be planned for a future day. */
+function checkDay(date: string, allowFuture = false) {
   if (!DATE_RE.test(date)) throw new Error('Pick a valid date.');
-  if (date > localDate()) throw new Error("You can't log a day in the future.");
+  if (!allowFuture && date > localDate()) throw new Error("You can't log a day in the future.");
+}
+
+/** A workout planned for a day after today: it can be built and edited, but not logged until its day. */
+export function isPlanned(workout: Pick<Workout, 'date'>, today: string = localDate()) {
+  return workout.date > today;
 }
 
 export function listExercises(database: WorkoutDB = db) {
@@ -690,13 +696,13 @@ function cleanIds(ids: string[]) {
   return [...new Set(ids)];
 }
 
-/** Starts the workout for a day (today by default). Only one workout per day. */
+/** Starts the workout for a day (today by default), or plans one for a future day. Only one workout per day. */
 export async function createWorkout(
   input: { exerciseIds: string[]; name?: string; date?: string; copiedFrom?: string; saved?: boolean },
   database: WorkoutDB = db,
 ): Promise<string> {
   const date = input.date ?? localDate();
-  checkDay(date);
+  checkDay(date, true);
   const exerciseIds = cleanIds(input.exerciseIds);
   if (exerciseIds.length === 0) throw new Error('Pick at least one exercise.');
   if (await getWorkoutByDate(date, database)) throw new Error('There is already a workout for that day.');
@@ -790,7 +796,9 @@ export async function updateWorkout(
       patch.exerciseIds = ids;
     }
     if (changes.date && changes.date !== w.date) {
-      checkDay(changes.date);
+      // A workout with logged exercises stays on a day that has happened; an empty one can move ahead.
+      const logged = await database.entries.where('workoutId').equals(id).count();
+      checkDay(changes.date, logged === 0);
       const other = await getWorkoutByDate(changes.date, database);
       if (other && other.id !== id) throw new Error(`There is already a workout on ${changes.date}.`);
       patch.date = changes.date;
@@ -822,6 +830,7 @@ export async function saveWorkoutEntry(
     const w = await database.workouts.get(workoutId);
     if (!w) throw new Error('Workout not found.');
     if (!w.exerciseIds.includes(exerciseId)) throw new Error('That exercise is not in this workout.');
+    if (isPlanned(w)) throw new Error("This workout is planned for a future day. Log it on the day.");
     const existing = await database.entries
       .where('workoutId')
       .equals(workoutId)
