@@ -23,7 +23,7 @@ import {
   type Workout,
 } from '../db';
 import { formatDate, formatMaxSet, relativeDay, usePref } from '../prefs';
-import { BUILDER_FOCUSES, ISOMETRIC, STRETCH, focusName, isTimed, shortlist, type BuilderFocus } from '../focusArea';
+import { BUILDER_FOCUSES, focusName, isTimed, shortlist, type BuilderFocus } from '../focusArea';
 import ExerciseChecklist from './ExerciseChecklist';
 import { ExerciseDetail } from './ExercisesScreen';
 import HistoryChart from './HistoryChart';
@@ -238,7 +238,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
             <button
               key={f}
               aria-pressed={focus.includes(f)}
-              className={['focus-option', (f === ISOMETRIC || f === STRETCH) && 'focus-extra', focus.includes(f) && 'on'].filter(Boolean).join(' ')}
+              className={focus.includes(f) ? 'focus-option on' : 'focus-option'}
               onClick={() => toggleFocus(f)}
             >
               {f}

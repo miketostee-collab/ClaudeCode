@@ -246,10 +246,11 @@ p { margin: 0; }
 
 
 /* Focus area picker when building a new workout */
-.focus-grid { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.focus-option { grid-column: span 2; min-height: 46px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: inherit; font-weight: 600; font-size: 14px; padding: 0 2px; }
+.focus-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+/* Two rows of four; labels shrink a little on smaller phones, and the narrowest (iPhone SE 1st gen) get three per row so every label fits. */
+@media (max-width: 339px) { .focus-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.focus-option { min-height: 46px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: inherit; font-weight: 600; font-size: clamp(11px, 3.3vw, 14px); padding: 0 1px; min-width: 0; }
 .focus-option.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.focus-option.focus-extra { grid-column: span 3; min-height: 40px; }
 
 /* Weight / Isometric / Stretch sections in the workout builder's lists */
 .check-section { display: grid; gap: 6px; }
