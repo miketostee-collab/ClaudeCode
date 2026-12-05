@@ -285,9 +285,16 @@ p > .iso-tag:first-child { margin-left: 0; margin-right: 4px; }
 .max-set-last { font-size: 18px; }
 
 /* Day picker on the Workout tab */
-.day-picker { display: grid; grid-template-columns: 46px 1fr 46px; gap: 8px; align-items: center; }
-.day-step { min-height: 46px; font-size: 22px; padding: 0; }
-.day-input { text-align: center; min-width: 0; }
+/* minmax(0, 1fr) and appearance: none stop iOS Safari's native date input
+   (which has its own minimum width) from spilling under the › button. */
+.day-picker { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; align-items: stretch; }
+.day-step { min-height: 48px; font-size: 22px; padding: 0; }
+.day-input {
+  display: block; width: 100%; min-width: 0; max-width: 100%;
+  appearance: none; -webkit-appearance: none;
+  text-align: center; color: var(--text);
+}
+.day-input::-webkit-date-and-time-value { text-align: center; }
 .day-today { grid-column: 1 / -1; justify-self: center; }
 
 /* Exercise reference guide */
