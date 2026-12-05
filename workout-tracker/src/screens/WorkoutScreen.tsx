@@ -12,6 +12,7 @@ import {
   listSavedWorkouts,
   listWorkouts,
   localDate,
+  isPlanned,
   repeatWorkout,
   isSaved,
   saveWorkoutEntry,
@@ -37,9 +38,9 @@ interface Props {
 export default function WorkoutScreen({ exercises, unit }: Props) {
   const [view, setView] = useState<'today' | 'previous'>('today');
   const today = localDate();
-  // The day being shown on the first tab: today, or a past day being filled in or edited.
-  const [picked, setDay] = useState(today);
-  const day = picked > today ? today : picked;
+  // The day being shown on the first tab: today, a past day being filled in or edited,
+  // or a future day being planned.
+  const [day, setDay] = useState(today);
   const openDay = (d: string) => {
     setDay(d);
     setView('today');
@@ -76,7 +77,7 @@ function shiftDay(day: string, by: number) {
   return localDate(new Date(y, m - 1, d + by, 12).getTime());
 }
 
-/** Choose which day to log: step back and forward, or pick a date. Future days aren't allowed. */
+/** Choose which day to log or plan: step back and forward, or pick a date. */
 function DayPicker({ day, today, onChange }: { day: string; today: string; onChange: (d: string) => void }) {
   return (
     <div className="day-picker">
@@ -87,11 +88,10 @@ function DayPicker({ day, today, onChange }: { day: string; today: string; onCha
         className="text-input day-input"
         type="date"
         value={day}
-        max={today}
         onChange={(e) => e.target.value && onChange(e.target.value)}
         aria-label="Workout day"
       />
-      <button className="secondary day-step" onClick={() => onChange(shiftDay(day, 1))} disabled={day >= today} aria-label="Next day">
+      <button className="secondary day-step" onClick={() => onChange(shiftDay(day, 1))} aria-label="Next day">
         ›
       </button>
       {day !== today && (
@@ -165,6 +165,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
     return ws.map((w, i) => ({ w, entries: entries[i] }));
   }, [day]);
   const isToday = day === localDate();
+  const planning = isPlanned({ date: day });
 
   function openExercise(id: string) {
     scrollBack.current = window.scrollY;
@@ -224,7 +225,11 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
 
       {showing === 'build' && (
       <section className="card stack">
-        <div className="card-kicker">{isToday ? `Start today's workout · ${formatDate(day)}` : `Add a workout for ${formatDate(day)}`}</div>
+        <div className="card-kicker">{isToday
+            ? `Start today's workout · ${formatDate(day)}`
+            : planning
+              ? `Plan a workout for ${formatDate(day)}`
+              : `Add a workout for ${formatDate(day)}`}</div>
         <span className="label" id="focus-label">
           Focus areas <span className="muted small">· pick one or more</span>
         </span>
@@ -247,7 +252,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
         {focused ? (
           <>
             <span className="label">
-              {focusLabel} exercises · {isToday ? "pick today's" : 'pick the ones you did'}
+              {focusLabel} exercises · {isToday ? "pick today's" : planning ? "pick the ones you'll do" : 'pick the ones you did'}
             </span>
             <ExerciseChecklist
               exercises={matches}
@@ -288,7 +293,7 @@ function StartWorkout({ day, exercises }: { day: string; exercises: Exercise[] }
           <button className="primary full" disabled={selected.length === 0} onClick={start}>
             {selected.length === 0
               ? 'Pick at least one exercise'
-              : `${isToday ? 'Start workout' : 'Add workout'} · ${selected.length} exercise${selected.length === 1 ? '' : 's'}`}
+              : `${isToday ? 'Start workout' : planning ? 'Plan workout' : 'Add workout'} · ${selected.length} exercise${selected.length === 1 ? '' : 's'}`}
           </button>
         </div>
       </section>
@@ -383,6 +388,7 @@ function ActiveWorkout({
   onEdit: () => void;
 }) {
   const names = nameMap(exercises);
+  const planned = isPlanned(workout);
   const byExercise = new Map(entries.map((e) => [e.exerciseId, e]));
   const done = workout.exerciseIds.filter((id) => byExercise.has(id)).length;
   const firstOpen = workout.exerciseIds.find((id) => !byExercise.has(id)) ?? null;
@@ -419,8 +425,14 @@ function ActiveWorkout({
       <div style={{ display: showAside ? 'none' : 'contents' }}>
       <section className="card workout-head">
         <div>
-          <div className="card-kicker">{workout.date === localDate() ? `Today · ${formatDate(workout.date)}` : formatDate(workout.date)}</div>
-          <div className="workout-title">{workout.name || (workout.date === localDate() ? "Today's workout" : 'Workout')}</div>
+          <div className="card-kicker">
+            {workout.date === localDate()
+              ? `Today · ${formatDate(workout.date)}`
+              : planned
+                ? `Planned · ${relativeDay(workout.date, localDate())}${relativeDay(workout.date, localDate()) !== formatDate(workout.date) ? ` · ${formatDate(workout.date)}` : ''}`
+                : formatDate(workout.date)}
+          </div>
+          <div className="workout-title">{workout.name || (workout.date === localDate() ? "Today's workout" : planned ? 'Planned workout' : 'Workout')}</div>
           {workout.copiedFrom != null && <RepeatedFrom id={workout.copiedFrom} />}
           <button
             className={isSaved(workout) ? 'link save-toggle on' : 'link save-toggle'}
@@ -429,12 +441,20 @@ function ActiveWorkout({
           >
             {isSaved(workout) ? '★ Saved' : '☆ Save this workout'}
           </button>
-          <div className="muted small">
-            {done} of {workout.exerciseIds.length} exercises logged
-          </div>
-          <div className="progress" aria-hidden>
-            <div style={{ width: `${(done / Math.max(1, workout.exerciseIds.length)) * 100}%` }} />
-          </div>
+          {planned ? (
+            <div className="muted small">
+              {workout.exerciseIds.length} exercise{workout.exerciseIds.length === 1 ? '' : 's'} planned · log them on the day
+            </div>
+          ) : (
+            <>
+              <div className="muted small">
+                {done} of {workout.exerciseIds.length} exercises logged
+              </div>
+              <div className="progress" aria-hidden>
+                <div style={{ width: `${(done / Math.max(1, workout.exerciseIds.length)) * 100}%` }} />
+              </div>
+            </>
+          )}
         </div>
         <button className="secondary shrink" onClick={onEdit}>
           Edit
@@ -462,12 +482,12 @@ function ActiveWorkout({
         />
       ))}
 
-      {done === workout.exerciseIds.length && <p className="success center">✓ All exercises logged. Nice work.</p>}
+      {!planned && done === workout.exerciseIds.length && <p className="success center">✓ All exercises logged. Nice work.</p>}
 
       <RepeatInstead workout={workout} logged={done} exercises={exercises} />
 
       <button className="link danger-text center-link" onClick={remove}>
-        {workout.date === localDate() ? "Delete today's workout" : 'Delete this workout'}
+        {workout.date === localDate() ? "Delete today's workout" : planned ? 'Delete this planned workout' : 'Delete this workout'}
       </button>
       </div>
     </>
@@ -481,7 +501,8 @@ function RepeatInstead({ workout, logged, exercises }: { workout: Workout; logge
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const recent = useLiveQuery(async () => {
-    const ws = (await listWorkouts()).filter((w) => w.date !== workout.date).slice(0, 5);
+    // Only workouts that have happened; planned ones aren't offered as a source.
+    const ws = (await listWorkouts()).filter((w) => w.date !== workout.date && !isPlanned(w)).slice(0, 5);
     const entries = await Promise.all(ws.map((w) => listWorkoutEntries(w.id)));
     return ws.map((w, i) => ({ w, entries: entries[i] }));
   }, [workout.date]);
@@ -540,6 +561,9 @@ function WorkoutExerciseCard({
   onCalculator: (weight?: string) => void;
 }) {
   const iso = isTimed({ id: exerciseId, name });
+  // "Last: … · 3 days ago" counts from today for a planned workout, from its day otherwise.
+  const today = localDate();
+  const ref = workout.date > today ? today : workout.date;
   // What this exercise starts from: the repeated workout's max set, else the last time it was done.
   const last = useLiveQuery(async () => ({ e: await getStartingEntry(workout, exerciseId) }), [exerciseId, workout.id, workout.copiedFrom]);
 
@@ -553,7 +577,7 @@ function WorkoutExerciseCard({
             {entry
               ? formatMaxSet(entry, iso)
               : last?.e
-                ? `Last: ${formatMaxSet(last.e, iso)} · ${relativeDay(last.e.date, workout.date)}`
+                ? `Last: ${formatMaxSet(last.e, iso)} · ${relativeDay(last.e.date, ref)}`
                 : 'No history yet'}
           </span>
         </span>
@@ -616,6 +640,8 @@ function WorkoutEntryForm({
   const [notes, setNotes] = useState(entry?.notes ?? '');
   const [error, setError] = useState<string | null>(null);
   // The note from the last time this exercise was done, as a reminder (seat height, grip, how it felt).
+  const planned = isPlanned(workout);
+  const today = localDate();
   const lastNote = useLiveQuery(
     async () => ({ e: await getLastNote(exerciseId, workout.id, undefined, workout.date) }),
     [exerciseId, workout.id, workout.date],
@@ -650,16 +676,23 @@ function WorkoutEntryForm({
       </div>
       {lastNote && (
         <div className="last-note">
-          <span className="last-note-label">Last note · {relativeDay(lastNote.date, workout.date)}</span>
+          <span className="last-note-label">Last note · {relativeDay(lastNote.date, planned ? today : workout.date)}</span>
           <span className="last-note-text">{lastNote.notes}</span>
         </div>
       )}
-      <MaxSetEditor value={rows} onChange={setRows} unit={formUnit} seconds={isometric} />
-      <input className="text-input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" aria-label="Notes" />
-      {error && <div className="error" role="alert">{error}</div>}
-      <button className="primary" type="submit" disabled={!maxSetComplete(rows)}>
-        {entry ? 'Update' : 'Save'}
-      </button>
+      {planned ? (
+        // Nothing is logged ahead of time, so a planned workout never counts as done.
+        <p className="muted small planned-note">Planned for {formatDate(workout.date)}. Log your max set on the day.</p>
+      ) : (
+        <>
+          <MaxSetEditor value={rows} onChange={setRows} unit={formUnit} seconds={isometric} />
+          <input className="text-input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" aria-label="Notes" />
+          {error && <div className="error" role="alert">{error}</div>}
+          <button className="primary" type="submit" disabled={!maxSetComplete(rows)}>
+            {entry ? 'Update' : 'Save'}
+          </button>
+        </>
+      )}
     </form>
   );
 }
@@ -714,7 +747,8 @@ function EditWorkout({
       </label>
       <label className="field">
         <span className="label">Date</span>
-        <input className="text-input" type="date" value={date} max={localDate()} onChange={(e) => e.target.value && setDate(e.target.value)} />
+        {/* A workout with nothing logged can move to a future day; a logged one stays on a day that has happened. */}
+        <input className="text-input" type="date" value={date} max={entries.length > 0 ? localDate() : undefined} onChange={(e) => e.target.value && setDate(e.target.value)} />
       </label>
       {selected.length > 0 && (
         <>
@@ -769,17 +803,49 @@ function PreviousWorkouts({
   const names = nameMap(exercises);
   const data = useLiveQuery(async () => {
     const [workouts, todays] = await Promise.all([listWorkouts(), getWorkoutByDate(today)]);
-    const past = workouts.filter((w) => w.date !== today);
+    // Planned (future) workouts haven't happened, so they're listed apart, soonest first.
+    const past = workouts.filter((w) => w.date < today);
+    const planned = workouts.filter((w) => w.date > today).reverse();
     const entries = await Promise.all(past.map((w) => listWorkoutEntries(w.id)));
     const todayLogged = todays ? (await listWorkoutEntries(todays.id)).length : null;
-    return { items: past.map((w, i) => ({ w, entries: entries[i] })), todayLogged };
+    return { items: past.map((w, i) => ({ w, entries: entries[i] })), planned, todayLogged };
   }, [today]);
 
   if (!data) return <p className="muted">Loading…</p>;
-  if (data.items.length === 0) return <p className="muted center">No previous workouts yet. To add a past one, go back to the first tab and pick its date.</p>;
+  const plannedCard = data.planned.length > 0 && (
+    <section className="card stack">
+      <div className="card-kicker">Planned</div>
+      <ul className="plain-list">
+        {data.planned.map((w) => (
+          <li key={w.id} className="list-row">
+            <span>
+              <strong>{w.name || 'Planned workout'}</strong>
+              <span className="muted small">
+                {' '}
+                · {relativeDay(w.date, today)}
+                {relativeDay(w.date, today) !== formatDate(w.date) ? ` · ${formatDate(w.date)}` : ''} · {w.exerciseIds.length} exercise
+                {w.exerciseIds.length === 1 ? '' : 's'}
+              </span>
+            </span>
+            <button className="secondary shrink" onClick={() => onEdit(w.date)} aria-label={`Open the workout planned for ${formatDate(w.date)}`}>
+              Open
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+  if (data.items.length === 0)
+    return (
+      <>
+        {plannedCard}
+        <p className="muted center">No previous workouts yet. To add a past one, go back to the first tab and pick its date.</p>
+      </>
+    );
 
   return (
     <>
+      {plannedCard}
       {data.items.map(({ w, entries }) => {
         const byExercise = new Map(entries.map((e) => [e.exerciseId, e]));
         return (

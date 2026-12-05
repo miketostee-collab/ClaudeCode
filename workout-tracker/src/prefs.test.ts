@@ -12,6 +12,8 @@ describe('helpers', () => {
     expect(relativeDay('2026-11-24', '2026-11-24')).toBe('Today');
     expect(relativeDay('2026-11-23', '2026-11-24')).toBe('Yesterday');
     expect(relativeDay('2026-11-20', '2026-11-24')).toBe('4 days ago');
+    expect(relativeDay('2026-11-25', '2026-11-24')).toBe('Tomorrow');
+    expect(relativeDay('2026-11-27', '2026-11-24')).toBe('In 3 days');
   });
 
   it('formats a max set', () => {

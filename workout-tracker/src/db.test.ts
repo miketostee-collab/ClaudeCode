@@ -14,6 +14,8 @@ import {
   getStartingEntry,
   repeatWorkout,
   getWorkoutByDate,
+  getWorkout,
+  isPlanned,
   listWorkoutEntries,
   listWorkouts,
   saveWorkoutEntry,
@@ -639,10 +641,30 @@ describe('past days', () => {
     expect((await getLastEntry(bench, db))!.weight).toBe(90);
   });
 
-  it('refuses future days', async () => {
+  it('refuses entries on future days', async () => {
     const bench = await benchId();
-    await expect(createWorkout({ exerciseIds: [bench], date: tomorrow() }, db)).rejects.toThrow(/future/);
     await expect(addEntry({ exerciseId: bench, unit: 'kg', ...ms(1, 1), timestamp: Date.now() + 2 * 86400000 }, db)).rejects.toThrow(/future/);
+  });
+
+  it('plans a workout on a future day but does not log it until then', async () => {
+    const bench = await benchId();
+    const planned = await createWorkout({ exerciseIds: [bench], date: tomorrow() }, db);
+    expect(isPlanned((await getWorkout(planned, db))!)).toBe(true);
+    await expect(saveWorkoutEntry(planned, bench, { unit: 'kg', ...ms(80, 5) }, db)).rejects.toThrow(/planned for a future day/);
+    // A repeat can go on a future day too, and an empty workout can move forward or back.
+    const today = await createWorkout({ exerciseIds: [bench] }, db);
+    await expect(repeatWorkout(today, tomorrow(), db)).rejects.toThrow(/already a workout/);
+    const later = new Date();
+    later.setDate(later.getDate() + 3);
+    const inThree = localDate(later.getTime());
+    const copy = await repeatWorkout(today, inThree, db);
+    expect((await getWorkout(copy, db))!.date).toBe(inThree);
+    await updateWorkout(planned, { date: yesterday() }, db);
+    await updateWorkout(planned, { date: tomorrow() }, db);
+    // Once something is logged, the workout can't move into the future.
+    await saveWorkoutEntry(today, bench, { unit: 'kg', ...ms(80, 5) }, db);
+    await deleteWorkout(planned, db);
+    await expect(updateWorkout(today, { date: tomorrow() }, db)).rejects.toThrow(/future/);
   });
 
   it('moves a quick-log entry to another day, but not one logged in a workout', async () => {

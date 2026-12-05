@@ -63,6 +63,9 @@ export function relativeDay(date: string, today: string): string {
   const days = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(y, m - 1, d)) / 86400000);
   if (days === 1) return 'Yesterday';
   if (days > 1 && days < 7) return `${days} days ago`;
+  // A workout planned for a later day.
+  if (days === -1) return 'Tomorrow';
+  if (days < -1 && days > -7) return `In ${-days} days`;
   return formatDate(date);
 }
 
